@@ -1,4 +1,6 @@
 ---
+import { getTranslator } from "@/lib/i18n";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import "../styles/global.css";
 import { Toaster } from "@/components/ui/sonner";
 import AuthToastListener from "@/components/auth/AuthToastListener";
@@ -9,10 +11,13 @@ interface Props {
 }
 
 const { title = "10x Astro Starter" } = Astro.props;
+
+const { locale } = Astro.locals;
+const t = getTranslator(locale);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -24,28 +29,35 @@ const { title = "10x Astro Starter" } = Astro.props;
     <header class="border-b border-neutral-200 bg-white">
       <div class="mx-auto flex w-full max-w-5xl items-center gap-3 px-6 py-4">
         <a href="/" class="flex items-center gap-3 text-neutral-900">
-          <img src={logo.src} alt="Greenie logo" class="h-10 w-10 rounded-full" loading="lazy" />
+          <img src={logo.src} alt={t("common.logoAlt")} class="h-10 w-10 rounded-full" loading="lazy" />
           <span class="text-lg font-semibold">Greenie</span>
         </a>
-        <nav class="ml-auto flex items-center gap-2 text-sm" aria-label="Konto">
+        <nav class="ml-auto flex items-center gap-2 text-sm" aria-label={t("nav.account")}>
           <a
             href="/auth/login"
             class="rounded-full border border-transparent px-4 py-2 font-medium text-neutral-700 transition hover:border-neutral-200 hover:bg-neutral-100 hover:text-neutral-900"
           >
-            Zaloguj sie
+            {t("auth.logIn")}
           </a>
           <a
             href="/auth/register"
             class="rounded-full border border-neutral-900 bg-neutral-900 px-4 py-2 font-medium text-white shadow-sm transition hover:bg-neutral-800"
           >
-            Zaloz konto
+            {t("auth.createAccountLink")}
           </a>
         </nav>
+        <LanguageSwitcher client:load locale={locale} />
       </div>
     </header>
     <slot />
-    <AuthToastListener client:load />
-    <Toaster client:load richColors position="top-center" duration={5000} />
+    <AuthToastListener client:load locale={locale} />
+    <Toaster
+      client:load
+      containerAriaLabel={t("common.notifications")}
+      richColors
+      position="top-center"
+      duration={5000}
+    />
   </body>
 </html>
 

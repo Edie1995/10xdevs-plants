@@ -3,6 +3,7 @@ import type { NewPlantFormErrors } from "../../lib/plants/new-plant-viewmodel";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import DiseaseEntryRow from "./DiseaseEntryRow";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface PlantDiseasesSectionProps {
   diseases?: DiseaseCommand[];
@@ -21,14 +22,15 @@ export default function PlantDiseasesSection({
   onRemoveDisease,
   onUpdateDisease,
 }: PlantDiseasesSectionProps) {
+  const { t } = useTranslation();
   const enabled = Boolean(diseases);
 
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-neutral-900">Choroby</h2>
-          <p className="text-sm text-neutral-600">Opcjonalnie dodaj liste chorob i zalecen.</p>
+          <h2 className="text-base font-semibold text-neutral-900">{t("form.diseases.title")}</h2>
+          <p className="text-sm text-neutral-600">{t("form.diseases.description")}</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-neutral-700">
           <input
@@ -38,7 +40,7 @@ export default function PlantDiseasesSection({
             className={cn("h-4 w-4 rounded border-neutral-300")}
             data-test-id="new-plant-diseases-toggle"
           />
-          Dodaj choroby
+          {t("form.diseases.toggle")}
         </label>
       </div>
 
@@ -56,14 +58,14 @@ export default function PlantDiseasesSection({
               />
             ))
           ) : (
-            <p className="text-sm text-neutral-500">Dodaj pierwsza chorobe, aby uzupelnic dane.</p>
+            <p className="text-sm text-neutral-500">{t("form.diseases.first")}</p>
           )}
           <Button type="button" variant="outline" onClick={onAddDisease} data-test-id="new-plant-add-disease-button">
-            Dodaj chorobe
+            {t("diseases.add")}
           </Button>
         </div>
       ) : (
-        <p className="text-sm text-neutral-500">Wlacz, aby dodac choroby.</p>
+        <p className="text-sm text-neutral-500">{t("form.diseases.enableHint")}</p>
       )}
     </section>
   );

@@ -2,6 +2,8 @@ import type { SeasonalScheduleCommand, Season } from "../../types";
 import type { NewPlantFormErrors } from "../../lib/plants/new-plant-viewmodel";
 import { cn } from "../../lib/utils";
 import SeasonScheduleRow from "./SeasonScheduleRow";
+import { useTranslation } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 interface PlantSchedulesSectionProps {
   schedules?: SeasonalScheduleCommand[];
@@ -11,11 +13,11 @@ interface PlantSchedulesSectionProps {
   onUpdateSchedule: (season: Season, patch: Partial<SeasonalScheduleCommand>) => void;
 }
 
-const seasonLabels: Record<Season, string> = {
-  spring: "Wiosna",
-  summer: "Lato",
-  autumn: "Jesien",
-  winter: "Zima",
+const seasonLabelKeys: Record<Season, MessageKey> = {
+  spring: "season.spring",
+  summer: "season.summer",
+  autumn: "season.autumn",
+  winter: "season.winter",
 };
 
 const seasons: Season[] = ["spring", "summer", "autumn", "winter"];
@@ -37,14 +39,15 @@ export default function PlantSchedulesSection({
   onToggleSchedules,
   onUpdateSchedule,
 }: PlantSchedulesSectionProps) {
+  const { t } = useTranslation();
   const enabled = Boolean(schedules && schedules.length > 0);
 
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-neutral-900">Harmonogram sezonowy</h2>
-          <p className="text-sm text-neutral-600">Opcjonalnie ustaw cykle podlewania i nawozenia.</p>
+          <h2 className="text-base font-semibold text-neutral-900">{t("form.schedule.title")}</h2>
+          <p className="text-sm text-neutral-600">{t("form.schedule.description")}</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-neutral-700">
           <input
@@ -54,7 +57,7 @@ export default function PlantSchedulesSection({
             className={cn("h-4 w-4 rounded border-neutral-300")}
             data-test-id="new-plant-schedule-toggle"
           />
-          Ustaw harmonogram
+          {t("care.setSchedule")}
         </label>
       </div>
 
@@ -69,7 +72,7 @@ export default function PlantSchedulesSection({
             <SeasonScheduleRow
               key={season}
               season={season}
-              seasonLabel={seasonLabels[season]}
+              seasonLabel={t(seasonLabelKeys[season])}
               value={getScheduleValue(schedules, season)}
               error={errors?.[season]}
               onChange={(patch) => onUpdateSchedule(season, patch)}
@@ -77,7 +80,7 @@ export default function PlantSchedulesSection({
           ))}
         </div>
       ) : (
-        <p className="text-sm text-neutral-500">Wlacz, aby uzupelnic harmonogram.</p>
+        <p className="text-sm text-neutral-500">{t("form.schedule.enableHint")}</p>
       )}
     </section>
   );

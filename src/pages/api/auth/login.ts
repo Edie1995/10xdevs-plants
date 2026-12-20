@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import type { Json } from "../../../db/database.types.ts";
 import type { ApiResponseDto, UserProfileDto } from "../../../types.ts";
+import { getTranslator, type Translator } from "../../../lib/i18n/index.ts";
+import { createZodErrorMap } from "../../../lib/i18n/zod.ts";
 
 export const prerender = false;
 
@@ -31,12 +33,12 @@ const errorResponse = (status: number, code: string, message: string, details?: 
     },
   });
 
-const mapLoginError = (error: { status?: number; code?: string; message?: string }) => {
+const mapLoginError = (error: { status?: number; code?: string; message?: string }, t: Translator) => {
   if (error.message?.toLowerCase().includes("email not confirmed")) {
     return {
       status: 401,
       code: "email_not_confirmed",
-      message: "Potwierdz adres e-mail, aby sie zalogowac.",
+      message: t("api.emailNotConfirmed"),
       details: { db_code: error.code },
     };
   }
@@ -45,7 +47,7 @@ const mapLoginError = (error: { status?: number; code?: string; message?: string
     return {
       status: 429,
       code: "rate_limited",
-      message: "Zbyt wiele prob. Sprobuj ponownie za chwile.",
+      message: t("api.rateLimited"),
       details: { db_code: error.code },
     };
   }
@@ -54,7 +56,7 @@ const mapLoginError = (error: { status?: number; code?: string; message?: string
     return {
       status: 401,
       code: "invalid_credentials",
-      message: "Nieprawidlowy e-mail lub haslo.",
+      message: t("api.invalidCredentials"),
       details: { db_code: error.code },
     };
   }
@@ -62,23 +64,24 @@ const mapLoginError = (error: { status?: number; code?: string; message?: string
   return {
     status: 500,
     code: "server_error",
-    message: "Cos poszlo nie tak. Sprobuj ponownie.",
+    message: t("common.somethingWrongRetry"),
     details: { db_code: error.code },
   };
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
+  const t = getTranslator(locals.locale);
   let payload: unknown;
 
   try {
     payload = await request.json();
   } catch {
-    return errorResponse(400, "invalid_json", "Invalid JSON payload.");
+    return errorResponse(400, "invalid_json", t("api.invalidJson"));
   }
 
-  const parsed = loginSchema.safeParse(payload);
+  const parsed = loginSchema.safeParse(payload, { errorMap: createZodErrorMap(t) });
   if (!parsed.success) {
-    return errorResponse(400, "validation_error", "Popraw bledy w formularzu.", parsed.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("validation.formErrors"), parsed.error.flatten() as Json);
   }
 
   const { email, password } = parsed.data;
@@ -89,12 +92,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
   });
 
   if (error) {
-    const mapped = mapLoginError(error);
+    const mapped = mapLoginError(error, t);
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);
   }
 
   if (!data.user) {
-    return errorResponse(401, "invalid_credentials", "Nieprawidlowy e-mail lub haslo.");
+    return errorResponse(401, "invalid_credentials", t("api.invalidCredentials"));
   }
 
   const user: UserProfileDto = {

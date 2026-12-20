@@ -1,4 +1,5 @@
 import type { DiseaseCommand, DiseaseDto, DiseaseUpdateCommand } from "../../types";
+import { defaultTranslator, type Translator } from "@/lib/i18n";
 
 export interface DiseaseDraftVM {
   name: string;
@@ -50,23 +51,26 @@ export const mapDraftToUpdateCommand = (draft: DiseaseDraftVM): DiseaseUpdateCom
   advice: normalizeOptionalString(draft.advice),
 });
 
-export const validateDiseaseDraft = (draft: DiseaseDraftVM): DiseaseErrorsVM | null => {
+export const validateDiseaseDraft = (
+  draft: DiseaseDraftVM,
+  t: Translator = defaultTranslator
+): DiseaseErrorsVM | null => {
   const errors: DiseaseErrorsVM = { fields: {} };
   const fields = errors.fields ?? {};
   errors.fields = fields;
 
   const name = draft.name.trim();
   if (!name) {
-    fields.name = "Podaj nazwe choroby.";
+    fields.name = t("validation.diseaseNameRequired");
   } else if (name.length > 50) {
-    fields.name = "Maksymalnie 50 znakow.";
+    fields.name = t("validation.maxLength", { max: 50 });
   }
 
   if (draft.symptoms && draft.symptoms.trim().length > 2000) {
-    fields.symptoms = "Maksymalnie 2000 znakow.";
+    fields.symptoms = t("validation.maxLength", { max: 2000 });
   }
   if (draft.advice && draft.advice.trim().length > 2000) {
-    fields.advice = "Maksymalnie 2000 znakow.";
+    fields.advice = t("validation.maxLength", { max: 2000 });
   }
 
   const hasErrors = Boolean(errors.form) || Object.keys(errors.fields ?? {}).length > 0;

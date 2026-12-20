@@ -2,6 +2,8 @@ import type { PlantsListQueryState } from "../../lib/plants/plants-list-viewmode
 import type { PlantCardVM } from "../../lib/dashboard/dashboard-viewmodel";
 import EmptyState from "../common/EmptyState";
 import PlantCard from "./PlantCard";
+import { useTranslation } from "@/lib/i18n/react";
+import { translatePlural, type MessageKey } from "@/lib/i18n";
 
 interface EmptyStateConfig {
   title: string;
@@ -37,9 +39,9 @@ export const buildSections = (items: PlantCardVM[]) => {
   const ok = items.filter((item) => item.statusPriority === 2);
 
   return [
-    { id: "urgent", title: "Pilne", items: urgent },
-    { id: "today", title: "Na dzis", items: today },
-    { id: "ok", title: "OK", items: ok },
+    { id: "urgent", titleKey: "status.urgent" as MessageKey, items: urgent },
+    { id: "today", titleKey: "status.today" as MessageKey, items: today },
+    { id: "ok", titleKey: "status.ok" as MessageKey, items: ok },
   ].filter((section) => section.items.length > 0);
 };
 
@@ -62,6 +64,7 @@ export default function PlantsListContent({
   onRequestEdit,
   onCareActionCompleted,
 }: PlantsListContentProps) {
+  const { t, locale } = useTranslation();
   const showSkeletons = shouldShowSkeletons({ isLoading, items, emptyState });
 
   if (items.length === 0 && emptyState) {
@@ -80,8 +83,10 @@ export default function PlantsListContent({
         {sections.map((section, index) => (
           <section key={section.id} className={index === 0 ? "" : "pt-2"}>
             <div className="flex items-center justify-between border-b border-neutral-200 pb-2">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600">{section.title}</h2>
-              <span className="text-xs text-neutral-500">{section.items.length} roslin</span>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600">{t(section.titleKey)}</h2>
+              <span className="text-xs text-neutral-500">
+                {translatePlural(locale, "plants.count", section.items.length)}
+              </span>
             </div>
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {showSkeletons ? buildSkeletons(4) : null}

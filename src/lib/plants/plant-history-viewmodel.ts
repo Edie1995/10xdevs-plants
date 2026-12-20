@@ -1,5 +1,6 @@
 import type { CareActionType, CareLogDto } from "../../types";
 import { formatDisplayDate } from "../date/format";
+import type { MessageKey } from "@/lib/i18n";
 
 export interface CareActionsFilterVM {
   actionType: "all" | CareActionType;
@@ -8,12 +9,12 @@ export interface CareActionsFilterVM {
 
 export interface CareActionRowVM {
   id: string;
-  actionTypeLabel: "Podlewanie" | "Nawozenie";
+  actionTypeKey: MessageKey;
   performedAtDisplay: string;
 }
 
 export const mapCareLogToRow = (entry: CareLogDto): CareActionRowVM => ({
   id: entry.id,
-  actionTypeLabel: entry.action_type === "watering" ? "Podlewanie" : "Nawozenie",
+  actionTypeKey: entry.action_type === "watering" ? "care.watering" : "care.fertilizing",
   performedAtDisplay: formatDisplayDate(entry.performed_at),
 });

@@ -36,7 +36,7 @@ describe("PlantHistoryTab", () => {
     });
     mapCareLogToRowMock.mockImplementation((row: CareLogDto) => ({
       id: row.id,
-      actionTypeLabel: "Podlewanie",
+      actionTypeKey: "care.watering",
       performedAtDisplay: "Dzis",
     }));
   });
@@ -86,11 +86,11 @@ describe("PlantHistoryTab", () => {
     render(<PlantHistoryTab plantId="plant-1" recentFromDetail={[]} onApiError={onApiError} />);
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Nie udalo sie pobrac historii. Sprobuj ponownie.");
+      expect(toast.error).toHaveBeenCalledWith("Nie udało się pobrać historii. Spróbuj ponownie.");
       expect(onApiError).toHaveBeenCalled();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Sprobuj ponownie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
     expect(refetch).toHaveBeenCalled();
   });
 

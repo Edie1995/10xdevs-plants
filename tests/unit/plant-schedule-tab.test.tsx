@@ -92,7 +92,7 @@ describe("PlantScheduleTab", () => {
     );
 
     expect(screen.getByText("Oops")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Sprobuj ponownie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
     expect(loadSchedule).toHaveBeenCalled();
   });
 
@@ -144,7 +144,7 @@ describe("PlantScheduleTab", () => {
     fireEvent.submit(form);
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Popraw bledy w harmonogramie.");
+      expect(toast.error).toHaveBeenCalledWith("Popraw błędy w harmonogramie.");
     });
     expect(apiPutMock).not.toHaveBeenCalled();
   });

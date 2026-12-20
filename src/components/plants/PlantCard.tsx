@@ -19,6 +19,8 @@ import icon9 from "../../assets/icons/9.ico";
 import icon10 from "../../assets/icons/10.ico";
 import icon11 from "../../assets/icons/11.ico";
 import icon12 from "../../assets/icons/12.ico";
+import { useTranslation } from "@/lib/i18n/react";
+import { defaultTranslator, type Translator } from "@/lib/i18n";
 
 interface PlantCardProps {
   plant: PlantCardVM;
@@ -42,17 +44,17 @@ const dueToneClasses: Record<PlantCardVM["dueDatesTone"]["watering"], string> = 
   none: "text-neutral-800",
 };
 
-export const getInlineErrorMessage = (error: ApiErrorViewModel) => {
+export const getInlineErrorMessage = (error: ApiErrorViewModel, t: Translator = defaultTranslator) => {
   if (error.code === "fertilizing_disabled") {
-    return "Nawozenie jest wylaczone w tym sezonie.";
+    return t("care.fertilizingDisabled");
   }
 
   if (error.code === "performed_at_in_future") {
-    return "Nie mozna zapisac akcji z przyszla data.";
+    return t("care.futureDate");
   }
 
   if (error.httpStatus === 400) {
-    return "Nie udalo sie zapisac akcji.";
+    return t("care.actionFailed");
   }
 
   return error.message;
@@ -66,6 +68,7 @@ export const handlePlantCardError = ({
   setState,
   onCareActionCompleted,
   toastError,
+  t = defaultTranslator,
 }: {
   error: ApiErrorViewModel;
   scheduleState: PlantScheduleStateVM;
@@ -74,6 +77,7 @@ export const handlePlantCardError = ({
   setState: (plantId: string, next: PlantScheduleStateVM) => void;
   onCareActionCompleted?: () => void;
   toastError: (message: string) => void;
+  t?: Translator;
 }) => {
   if (error.httpStatus === 401) {
     const redirectTo = encodeURIComponent(window.location.href);
@@ -84,15 +88,15 @@ export const handlePlantCardError = ({
   if (error.httpStatus === 404 || error.code === "not_found") {
     setActionError({
       ...error,
-      message: "Nie znaleziono rosliny. Odswiezam liste.",
+      message: t("plantCard.notFoundRefreshingList"),
     });
     onCareActionCompleted?.();
-    toastError("Nie znaleziono rosliny. Lista zostanie odswiezona.");
+    toastError(t("plantCard.notFoundListWillRefresh"));
     return;
   }
 
   if (error.httpStatus && error.httpStatus >= 500) {
-    toastError("Cos poszlo nie tak. Sprobuj ponownie.");
+    toastError(t("common.somethingWrongRetry"));
   }
 
   setActionError(error);
@@ -136,6 +140,7 @@ export default function PlantCard({
   onRequestDelete,
   onRequestEdit,
 }: PlantCardProps) {
+  const { t } = useTranslation();
   const { getState, getOrLoad, setState } = usePlantSchedulesCache();
   const scheduleState = getState(plant.id);
   const [actionError, setActionError] = useState<ApiErrorViewModel | null>(null);
@@ -154,6 +159,7 @@ export default function PlantCard({
       setState,
       onCareActionCompleted,
       toastError: toast.error,
+      t,
     });
 
   const scheduleBlocking = scheduleState.status === "missing" || scheduleState.status === "incomplete";
@@ -208,7 +214,7 @@ export default function PlantCard({
                     className={statusToneClasses[plant.statusTone]}
                     data-test-id={`plant-status-badge-${plant.id}`}
                   >
-                    {plant.statusLabel}
+                    {t(plant.statusKey)}
                   </Badge>
                 </div>
               ) : null}
@@ -216,7 +222,7 @@ export default function PlantCard({
           </div>
           <div className="flex items-start gap-2">
             <a href={plant.links.detailsHref} className="text-sm font-medium text-emerald-700 hover:text-emerald-800">
-              Szczegoly
+              {t("plantCard.details")}
             </a>
             {variant === "list" ? (
               <div className="relative" ref={menuRef}>
@@ -224,7 +230,7 @@ export default function PlantCard({
                   type="button"
                   size="icon"
                   variant="ghost"
-                  aria-label="Menu akcji rosliny"
+                  aria-label={t("plantCard.menu")}
                   aria-haspopup="menu"
                   aria-expanded={isMenuOpen}
                   onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -249,7 +255,7 @@ export default function PlantCard({
                         }
                       }}
                     >
-                      Edytuj
+                      {t("common.edit")}
                     </button>
                     <button
                       type="button"
@@ -260,7 +266,7 @@ export default function PlantCard({
                         onRequestDelete?.(plant);
                       }}
                     >
-                      Usun
+                      {t("common.delete")}
                     </button>
                   </div>
                 ) : null}
@@ -272,7 +278,7 @@ export default function PlantCard({
       <CardContent className="space-y-4">
         <div className="grid gap-2 text-sm text-neutral-600" data-test-id={`plant-schedule-${plant.id}`}>
           <div className="flex items-center justify-between">
-            <span>Podlewanie</span>
+            <span>{t("care.watering")}</span>
             <span
               className={`rounded-md px-2 py-1 text-xs font-medium ${dueToneClasses[plant.dueDatesTone.watering]}`}
               data-test-id={`plant-next-watering-${plant.id}`}
@@ -281,7 +287,7 @@ export default function PlantCard({
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span>Nawozenie</span>
+            <span>{t("care.fertilizing")}</span>
             <span
               className={`rounded-md px-2 py-1 text-xs font-medium ${dueToneClasses[plant.dueDatesTone.fertilizing]}`}
               data-test-id={`plant-next-fertilizing-${plant.id}`}
@@ -292,7 +298,7 @@ export default function PlantCard({
         </div>
         {scheduleBlocking ? (
           <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-            Ustaw harmonogram, aby korzystac z akcji pielegnacyjnych.
+            {t("care.scheduleRequiredLong")}
             <div className="mt-2">
               <Button
                 type="button"
@@ -303,7 +309,7 @@ export default function PlantCard({
                     : (window.location.href = plant.links.scheduleHref)
                 }
               >
-                Ustaw harmonogram
+                {t("care.setSchedule")}
               </Button>
             </div>
           </div>
@@ -311,7 +317,7 @@ export default function PlantCard({
 
         {actionError && !scheduleBlocking ? (
           <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {getInlineErrorMessage(actionError)}
+            {getInlineErrorMessage(actionError, t)}
           </div>
         ) : null}
 

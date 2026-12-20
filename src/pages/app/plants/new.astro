@@ -1,10 +1,14 @@
 ---
+import { getTranslator } from "@/lib/i18n";
 import Layout from "@/layouts/Layout.astro";
 import NewPlantView from "@/components/plants/NewPlantView";
 
 const initialUrl = Astro.url.toString();
+
+const { locale } = Astro.locals;
+const t = getTranslator(locale);
 ---
 
-<Layout title="Dodaj roslina">
-  <NewPlantView client:load initialUrl={initialUrl} />
+<Layout title={t("pageTitle.newPlant")}>
+  <NewPlantView client:load locale={locale} initialUrl={initialUrl} />
 </Layout>

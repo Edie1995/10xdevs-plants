@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { apiPost } from "../../lib/api/api-client";
 import AuthFormShell from "./AuthFormShell";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 interface RegisterFormProps {
   redirectTo?: string;
@@ -36,7 +37,8 @@ const sanitizeRedirectPath = (value?: string) => {
   return value;
 };
 
-export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormProps) {
+function RegisterForm({ redirectTo, initialEmail }: RegisterFormProps) {
+  const { t } = useTranslation();
   const emailId = useId();
   const passwordId = useId();
   const confirmPasswordId = useId();
@@ -63,21 +65,21 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail) {
-      nextErrors.email = "Podaj adres e-mail.";
+      nextErrors.email = t("auth.emailRequired");
     } else if (!isValidEmail(trimmedEmail)) {
-      nextErrors.email = "Podaj poprawny adres e-mail.";
+      nextErrors.email = t("auth.emailInvalid");
     }
 
     if (!password) {
-      nextErrors.password = "Podaj haslo.";
+      nextErrors.password = t("auth.passwordRequired");
     } else if (password.length < MIN_PASSWORD_LENGTH) {
-      nextErrors.password = `Haslo musi miec co najmniej ${MIN_PASSWORD_LENGTH} znakow.`;
+      nextErrors.password = t("auth.passwordTooShort", { min: MIN_PASSWORD_LENGTH });
     }
 
     if (!confirmPassword) {
-      nextErrors.confirmPassword = "Potwierdz haslo.";
+      nextErrors.confirmPassword = t("auth.confirmPasswordRequired");
     } else if (password && confirmPassword !== password) {
-      nextErrors.confirmPassword = "Hasla musza byc takie same.";
+      nextErrors.confirmPassword = t("auth.passwordsMismatch");
     }
 
     setErrors(nextErrors);
@@ -97,24 +99,24 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
     setIsSubmitting(false);
 
     if (result.error) {
-      setFormError(result.error.message ?? "Nieoczekiwany blad.");
+      setFormError(result.error.message ?? t("common.unexpectedError"));
       return;
     }
 
-    toast.success("Wyslalismy maila z linkiem do potwierdzenia konta.");
+    toast.success(t("auth.register.toast"));
     setConfirmationSent(true);
     window.location.href = `/?toast=confirm-email-sent&email=${encodeURIComponent(trimmedEmail)}`;
   };
 
   return (
     <AuthFormShell
-      title="Zaloz konto"
-      description="Utworz konto, aby zaczac zarzadzac roslinami."
+      title={t("auth.register.title")}
+      description={t("auth.register.description")}
       footer={
         <span>
-          Masz juz konto?{" "}
+          {t("auth.register.haveAccount")}{" "}
           <a href="/auth/login" className="font-medium text-neutral-900 underline-offset-4 hover:underline">
-            Zaloguj sie
+            {t("auth.logIn")}
           </a>
           .
         </span>
@@ -129,12 +131,12 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
         ) : null}
         {confirmationSent ? (
           <p className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-            Na podany adres e-mail wyslalismy link do potwierdzenia konta.
+            {t("auth.confirmEmailSent")}
           </p>
         ) : null}
         <div className="space-y-1">
           <label htmlFor={emailId} className="text-sm font-medium text-neutral-800">
-            E-mail
+            {t("auth.email")}
           </label>
           <Input
             id={emailId}
@@ -142,7 +144,7 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="np. johndoe@gmail.com"
+            placeholder={t("auth.emailPlaceholder")}
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? emailErrorId : undefined}
@@ -155,7 +157,7 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
         </div>
         <div className="space-y-1">
           <label htmlFor={passwordId} className="text-sm font-medium text-neutral-800">
-            Haslo
+            {t("auth.password")}
           </label>
           <Input
             id={passwordId}
@@ -175,7 +177,7 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
         </div>
         <div className="space-y-1">
           <label htmlFor={confirmPasswordId} className="text-sm font-medium text-neutral-800">
-            Potwierdz haslo
+            {t("auth.confirmPassword")}
           </label>
           <Input
             id={confirmPasswordId}
@@ -194,9 +196,11 @@ export default function RegisterForm({ redirectTo, initialEmail }: RegisterFormP
           ) : null}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Rejestracja..." : "Utworz konto"}
+          {isSubmitting ? t("auth.register.submitting") : t("auth.register.submit")}
         </Button>
       </form>
     </AuthFormShell>
   );
 }
+
+export default withI18n(RegisterForm);

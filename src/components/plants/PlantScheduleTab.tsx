@@ -16,6 +16,8 @@ import { usePlantScheduleEditor } from "../hooks/usePlantScheduleEditor";
 import { Button } from "../ui/button";
 import FormActions from "./FormActions";
 import SeasonScheduleRow from "./SeasonScheduleRow";
+import { useTranslation } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 export interface PlantScheduleTabProps {
   plantId: string;
@@ -28,11 +30,11 @@ export interface PlantScheduleTabProps {
 
 const seasons: Season[] = ["spring", "summer", "autumn", "winter"];
 
-const seasonLabels: Record<Season, string> = {
-  spring: "Wiosna",
-  summer: "Lato",
-  autumn: "Jesien",
-  winter: "Zima",
+const seasonLabelKeys: Record<Season, MessageKey> = {
+  spring: "season.spring",
+  summer: "season.summer",
+  autumn: "season.autumn",
+  winter: "season.winter",
 };
 
 const getFirstScheduleErrorId = (errors: ReturnType<typeof validateScheduleEditor>) => {
@@ -67,6 +69,7 @@ export default function PlantScheduleTab({
   onSaved,
   onApiError,
 }: PlantScheduleTabProps) {
+  const { t } = useTranslation();
   const { editor, setSeasonPatch, reset, ensureLoaded, isLoading } = usePlantScheduleEditor(
     scheduleState,
     loadSchedule
@@ -97,7 +100,7 @@ export default function PlantScheduleTab({
     return () => window.clearTimeout(timeout);
   }, [editMode, errors]);
 
-  const statusMessage = useMemo(() => getScheduleStatusMessage(scheduleState), [scheduleState]);
+  const statusMessage = useMemo(() => getScheduleStatusMessage(scheduleState, t), [scheduleState, t]);
   const schedules = scheduleState.schedules ?? [];
 
   const handleStartEdit = () => {
@@ -117,10 +120,10 @@ export default function PlantScheduleTab({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const validation = validateScheduleEditor(editor);
+    const validation = validateScheduleEditor(editor, t);
     if (validation) {
       setErrors(validation);
-      toast.error("Popraw bledy w harmonogramie.");
+      toast.error(t("schedule.fixErrors"));
       return;
     }
 
@@ -138,13 +141,13 @@ export default function PlantScheduleTab({
         if (mapped?.form) {
           toast.error(mapped.form);
         } else {
-          toast.error("Nie udalo sie zapisac harmonogramu.");
+          toast.error(t("schedule.saveFailed"));
         }
         return;
       }
 
       onApiError(response.error);
-      toast.error("Nie udalo sie zapisac harmonogramu.");
+      toast.error(t("schedule.saveFailed"));
       return;
     }
 
@@ -157,7 +160,7 @@ export default function PlantScheduleTab({
     setErrors(null);
     setEditMode(false);
     onSaved();
-    toast.success("Harmonogram zapisany.");
+    toast.success(t("schedule.saved"));
   };
 
   if (isLoading || scheduleState.status === "loading") {
@@ -177,13 +180,13 @@ export default function PlantScheduleTab({
       <section className="rounded-xl border border-neutral-200 bg-white p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-900">Harmonogram sezonowy</h2>
-            <p className="text-sm text-neutral-600">Podglad cykli podlewania i nawozenia.</p>
+            <h2 className="text-lg font-semibold text-neutral-900">{t("form.schedule.title")}</h2>
+            <p className="text-sm text-neutral-600">{t("schedule.preview")}</p>
           </div>
           <Button type="button" variant="outline" onClick={handleStartEdit}>
             {scheduleState.status === "missing" || scheduleState.status === "incomplete"
-              ? "Uzupelnij harmonogram"
-              : "Edytuj"}
+              ? t("schedule.complete")
+              : t("common.edit")}
           </Button>
         </div>
 
@@ -195,9 +198,9 @@ export default function PlantScheduleTab({
 
         {scheduleState.status === "error" ? (
           <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            <div>{scheduleState.error?.message ?? "Nie udalo sie pobrac harmonogramu."}</div>
+            <div>{scheduleState.error?.message ?? t("schedule.fetchFailed")}</div>
             <Button type="button" variant="outline" className="mt-2" onClick={() => loadSchedule()}>
-              Sprobuj ponownie
+              {t("common.retry")}
             </Button>
           </div>
         ) : null}
@@ -206,9 +209,9 @@ export default function PlantScheduleTab({
           <div className="mt-6 space-y-4">
             <div className="hidden rounded-lg border border-neutral-200 text-sm md:block">
               <div className="grid grid-cols-[140px_1fr_1fr] gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-xs font-medium uppercase tracking-wide text-neutral-500">
-                <span>Sezon</span>
-                <span>Podlewanie (dni)</span>
-                <span>Nawozenie (dni)</span>
+                <span>{t("schedule.season")}</span>
+                <span>{t("care.wateringDays")}</span>
+                <span>{t("care.fertilizingDays")}</span>
               </div>
               {seasons.map((season) => {
                 const value = getScheduleValue(schedules, season);
@@ -217,7 +220,7 @@ export default function PlantScheduleTab({
                     key={season}
                     className="grid grid-cols-[140px_1fr_1fr] gap-3 border-b border-neutral-100 px-4 py-2 last:border-b-0"
                   >
-                    <span className="text-sm font-medium text-neutral-700">{seasonLabels[season]}</span>
+                    <span className="text-sm font-medium text-neutral-700">{t(seasonLabelKeys[season])}</span>
                     <span className="text-sm text-neutral-900">{value?.watering_interval ?? 0}</span>
                     <span className="text-sm text-neutral-900">{value?.fertilizing_interval ?? 0}</span>
                   </div>
@@ -229,12 +232,14 @@ export default function PlantScheduleTab({
                 const value = getScheduleValue(schedules, season);
                 return (
                   <div key={season} className="rounded-lg border border-neutral-200 p-3">
-                    <div className="text-sm font-medium text-neutral-700">{seasonLabels[season]}</div>
+                    <div className="text-sm font-medium text-neutral-700">{t(seasonLabelKeys[season])}</div>
                     <div className="mt-2 text-sm text-neutral-600">
-                      Podlewanie: <span className="text-neutral-900">{value?.watering_interval ?? 0}</span> dni
+                      {t("care.watering")}: <span className="text-neutral-900">{value?.watering_interval ?? 0}</span>{" "}
+                      {t("care.days")}
                     </div>
                     <div className="text-sm text-neutral-600">
-                      Nawozenie: <span className="text-neutral-900">{value?.fertilizing_interval ?? 0}</span> dni
+                      {t("care.fertilizing")}:{" "}
+                      <span className="text-neutral-900">{value?.fertilizing_interval ?? 0}</span> {t("care.days")}
                     </div>
                   </div>
                 );
@@ -249,8 +254,8 @@ export default function PlantScheduleTab({
   return (
     <form onSubmit={handleSubmit} className="space-y-6 rounded-xl border border-neutral-200 bg-white p-6">
       <div>
-        <h2 className="text-lg font-semibold text-neutral-900">Edytuj harmonogram</h2>
-        <p className="text-sm text-neutral-600">Wypelnij wszystkie sezony (0 wylacza nawozenie).</p>
+        <h2 className="text-lg font-semibold text-neutral-900">{t("schedule.editTitle")}</h2>
+        <p className="text-sm text-neutral-600">{t("schedule.editDescription")}</p>
       </div>
 
       {errors?.form ? (
@@ -264,7 +269,7 @@ export default function PlantScheduleTab({
           <SeasonScheduleRow
             key={season}
             season={season}
-            seasonLabel={seasonLabels[season]}
+            seasonLabel={t(seasonLabelKeys[season])}
             value={editor.values[season]}
             error={errors?.seasons?.[season]}
             onChange={(patch) => setSeasonPatch(season, patch)}
@@ -275,11 +280,13 @@ export default function PlantScheduleTab({
       <div className="space-y-3 md:hidden">
         {seasons.map((season) => (
           <details key={season} className="rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-            <summary className="cursor-pointer text-sm font-medium text-neutral-700">{seasonLabels[season]}</summary>
+            <summary className="cursor-pointer text-sm font-medium text-neutral-700">
+              {t(seasonLabelKeys[season])}
+            </summary>
             <div className="mt-3 space-y-3">
               <SeasonScheduleRow
                 season={season}
-                seasonLabel={seasonLabels[season]}
+                seasonLabel={t(seasonLabelKeys[season])}
                 value={editor.values[season]}
                 error={errors?.seasons?.[season]}
                 onChange={(patch) => setSeasonPatch(season, patch)}

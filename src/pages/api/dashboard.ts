@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Json } from "../../db/database.types.ts";
 import { getDashboard } from "../../lib/services/dashboard.service.ts";
 import type { ApiResponseDto } from "../../types.ts";
+import { getTranslator, type Translator } from "../../lib/i18n/index.ts";
+import { createZodErrorMap } from "../../lib/i18n/zod.ts";
 
 export const prerender = false;
 
@@ -47,7 +49,7 @@ interface SupabaseErrorMapping {
   details?: Json;
 }
 
-const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
+const mapSupabaseError = (error: unknown, t: Translator): SupabaseErrorMapping => {
   const supabaseError = error as {
     code?: string;
     message?: string;
@@ -59,7 +61,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 401,
       code: "unauthorized",
-      message: "Authentication required.",
+      message: t("api.authRequired"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -68,7 +70,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 401,
       code: "unauthorized",
-      message: "Authentication required.",
+      message: t("api.authRequired"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -77,7 +79,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 400,
       code: "bad_request",
-      message: supabaseError?.message ?? "Invalid request.",
+      message: t("api.invalidRequest"),
       details: { db_code: supabaseError?.code, hint: supabaseError?.hint },
     };
   }
@@ -85,7 +87,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
   return {
     status: 500,
     code: "server_error",
-    message: "Unexpected server error.",
+    message: t("api.serverError"),
     details: { db_code: supabaseError?.code },
   };
 };
@@ -94,16 +96,17 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
  * GET /api/dashboard - returns aggregated dashboard data for the current user.
  */
 export const GET: APIRoute = async ({ url, locals }) => {
+  const t = getTranslator(locals.locale);
   const queryParams = Object.fromEntries(url.searchParams.entries());
-  const parsed = dashboardQuerySchema.safeParse(queryParams);
+  const parsed = dashboardQuerySchema.safeParse(queryParams, { errorMap: createZodErrorMap(t) });
 
   if (!parsed.success) {
-    return errorResponse(400, "validation_error", "Invalid query parameters.", parsed.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidQueryParams"), parsed.error.flatten() as Json);
   }
 
   const userId = locals.user?.id;
   if (!userId) {
-    return errorResponse(401, "unauthorized", "Authentication required.");
+    return errorResponse(401, "unauthorized", t("api.authRequired"));
   }
 
   try {
@@ -122,7 +125,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
       user_id: userId,
       query: parsed.data,
     });
-    const mapped = mapSupabaseError(error);
+    const mapped = mapSupabaseError(error, t);
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);
   }
 };

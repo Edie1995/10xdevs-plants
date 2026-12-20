@@ -12,14 +12,14 @@ describe("PlantBackLink", () => {
   it("uses safe returnTo when provided", () => {
     render(<PlantBackLink returnTo="http://example.test/app/plants/plant-1?tab=basic#top" />);
 
-    const link = screen.getByRole("link", { name: "Wroc do listy" });
+    const link = screen.getByRole("link", { name: "Wróć do listy" });
     expect(link).toHaveAttribute("href", "/app/plants/plant-1?tab=basic#top");
   });
 
   it("falls back when returnTo is unsafe", () => {
     render(<PlantBackLink returnTo="https://evil.test/app/plants" fallbackHref="/app/plants" />);
 
-    const link = screen.getByRole("link", { name: "Wroc do listy" });
+    const link = screen.getByRole("link", { name: "Wróć do listy" });
     expect(link).toHaveAttribute("href", "/app/plants");
   });
 
@@ -28,7 +28,7 @@ describe("PlantBackLink", () => {
 
     render(<PlantBackLink />);
 
-    const link = screen.getByRole("link", { name: "Wroc do listy" });
+    const link = screen.getByRole("link", { name: "Wróć do listy" });
     expect(link).toHaveAttribute("href", "/app/plants?page=2");
   });
 });

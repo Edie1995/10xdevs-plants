@@ -17,7 +17,7 @@ describe("SeasonScheduleRow", () => {
     );
 
     fireEvent.change(screen.getByLabelText("Podlewanie (dni)"), { target: { value: "12a" } });
-    fireEvent.change(screen.getByLabelText("Nawozenie (dni)"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Nawożenie (dni)"), { target: { value: "" } });
 
     expect(onChange).toHaveBeenCalledWith({ season: "spring", watering_interval: 12 });
     expect(onChange).toHaveBeenCalledWith({ season: "spring", fertilizing_interval: 0 });

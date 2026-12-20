@@ -2,6 +2,7 @@ import type { ChangeEvent } from "react";
 
 import type { SeasonalScheduleCommand, Season } from "../../types";
 import { Input } from "../ui/input";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface SeasonScheduleRowProps {
   season: Season;
@@ -14,6 +15,7 @@ interface SeasonScheduleRowProps {
 const sanitizeNumberInput = (value: string) => value.replace(/[^\d]/g, "");
 
 export default function SeasonScheduleRow({ season, seasonLabel, value, error, onChange }: SeasonScheduleRowProps) {
+  const { t } = useTranslation();
   const handleNumberChange =
     (key: "watering_interval" | "fertilizing_interval") => (event: ChangeEvent<HTMLInputElement>) => {
       const sanitized = sanitizeNumberInput(event.target.value);
@@ -29,7 +31,7 @@ export default function SeasonScheduleRow({ season, seasonLabel, value, error, o
       <div className="text-sm font-medium text-neutral-700">{seasonLabel}</div>
       <div>
         <label className="text-xs text-neutral-500" htmlFor={`watering-${season}`}>
-          Podlewanie (dni)
+          {t("care.wateringDays")}
         </label>
         <Input
           id={`watering-${season}`}
@@ -49,7 +51,7 @@ export default function SeasonScheduleRow({ season, seasonLabel, value, error, o
       </div>
       <div>
         <label className="text-xs text-neutral-500" htmlFor={`fertilizing-${season}`}>
-          Nawozenie (dni)
+          {t("care.fertilizingDays")}
         </label>
         <Input
           id={`fertilizing-${season}`}
@@ -67,7 +69,7 @@ export default function SeasonScheduleRow({ season, seasonLabel, value, error, o
           </p>
         ) : null}
         <p id={`fertilizing-${season}-help`} className="mt-1 text-xs text-neutral-500">
-          0 wylacza nawozenie.
+          {t("form.schedule.zeroDisables")}
         </p>
       </div>
     </div>

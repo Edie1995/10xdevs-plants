@@ -64,7 +64,7 @@ describe("AllPlantsSection", () => {
       />
     );
 
-    screen.getByRole("button", { name: "Nastepna" }).click();
+    screen.getByRole("button", { name: "Następna" }).click();
 
     expect(onQueryChange).toHaveBeenCalledWith(
       expect.objectContaining({

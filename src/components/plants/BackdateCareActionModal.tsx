@@ -10,6 +10,7 @@ import type { PlantScheduleStateVM } from "../../lib/dashboard/dashboard-viewmod
 import { formatUtcDateOnly, parseDateOnlyToUtc, toUtcDateOnly } from "../../lib/services/care-schedule.utils";
 import { isFertilizingDisabledForDate } from "../../lib/dashboard/schedule.utils";
 import { toast } from "sonner";
+import { useTranslation } from "@/lib/i18n/react";
 
 type CareActionType = "watering" | "fertilizing";
 
@@ -34,6 +35,7 @@ export default function BackdateCareActionModal({
   onError,
   dataTestIdPrefix,
 }: BackdateCareActionModalProps) {
+  const { t } = useTranslation();
   const [value, setValue] = useState<string>(() => formatUtcDateOnly(toUtcDateOnly(new Date())));
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,24 +56,24 @@ export default function BackdateCareActionModal({
 
     const parsed = parseDateOnlyToUtc(value);
     if (!parsed) {
-      setInlineError("Podaj poprawna date.");
+      setInlineError(t("care.invalidDate"));
       return;
     }
 
     if (parsed.getTime() > toUtcDateOnly(new Date()).getTime()) {
-      setInlineError("Nie mozna wybrac przyszlej daty.");
+      setInlineError(t("care.futureDateSelected"));
       return;
     }
 
     if (scheduleBlocking) {
-      setInlineError("Ustaw harmonogram, aby korzystac z akcji.");
+      setInlineError(t("care.scheduleRequired"));
       return;
     }
 
     if (actionType === "fertilizing" && scheduleState.status === "ready") {
       const disabled = isFertilizingDisabledForDate(scheduleState.schedules, parsed);
       if (disabled) {
-        setInlineError("Nawozenie jest wylaczone w tym sezonie.");
+        setInlineError(t("care.fertilizingDisabled"));
         return;
       }
     }
@@ -87,17 +89,17 @@ export default function BackdateCareActionModal({
 
     if (result.error) {
       if (result.error.code === "performed_at_in_future") {
-        setInlineError("Nie mozna wybrac przyszlej daty.");
+        setInlineError(t("care.futureDateSelected"));
         return;
       }
 
       if (result.error.code === "fertilizing_disabled") {
-        setInlineError("Nawozenie jest wylaczone w tym sezonie.");
+        setInlineError(t("care.fertilizingDisabled"));
         return;
       }
 
       if (result.error.code === "schedule_missing") {
-        setInlineError("Ustaw harmonogram, aby korzystac z akcji.");
+        setInlineError(t("care.scheduleRequired"));
         return;
       }
 
@@ -106,7 +108,7 @@ export default function BackdateCareActionModal({
     }
 
     onOpenChange(false);
-    toast.success("Akcja zostala zapisana.");
+    toast.success(t("care.actionSaved"));
     onSubmitted();
   };
 
@@ -116,12 +118,14 @@ export default function BackdateCareActionModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-test-id={testIdBase ? `${testIdBase}-modal` : undefined}>
         <DialogHeader>
-          <DialogTitle>{actionType === "watering" ? "Ustaw date podlewania" : "Ustaw date nawozenia"}</DialogTitle>
-          <DialogDescription>Wybierz date, aby zapisac akcje wstecz.</DialogDescription>
+          <DialogTitle>
+            {actionType === "watering" ? t("care.wateringDateTitle") : t("care.fertilizingDateTitle")}
+          </DialogTitle>
+          <DialogDescription>{t("care.backdateDescription")}</DialogDescription>
         </DialogHeader>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="flex flex-col gap-2 text-sm text-neutral-700">
-            Data
+            {t("care.date")}
             <input
               type="date"
               value={value}
@@ -135,14 +139,14 @@ export default function BackdateCareActionModal({
           {inlineError ? <p className="text-sm text-red-600">{inlineError}</p> : null}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Anuluj
+              {t("common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
               data-test-id={testIdBase ? `${testIdBase}-submit` : undefined}
             >
-              Zapisz
+              {t("common.save")}
             </Button>
           </DialogFooter>
         </form>

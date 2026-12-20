@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 
 import { createSupabaseServerInstance } from "../db/supabase.client.ts";
+import { LOCALE_COOKIE, parseLocale } from "../lib/i18n/index.ts";
 
 const PUBLIC_PATHS = [
   "/",
@@ -23,6 +24,7 @@ export const onRequest = defineMiddleware(async ({ locals, cookies, request, url
   });
 
   locals.supabase = supabase;
+  locals.locale = parseLocale(cookies.get(LOCALE_COOKIE)?.value);
 
   const { data } = await supabase.auth.getUser();
   if (data?.user) {

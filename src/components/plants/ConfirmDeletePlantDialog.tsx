@@ -5,6 +5,7 @@ import { apiDelete, type ApiErrorViewModel } from "../../lib/api/api-client";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Button } from "../ui/button";
 import type { PlantCardVM } from "../../lib/dashboard/dashboard-viewmodel";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface ConfirmDeletePlantDialogProps {
   open: boolean;
@@ -21,6 +22,7 @@ export default function ConfirmDeletePlantDialog({
   onDeleted,
   onError,
 }: ConfirmDeletePlantDialogProps) {
+  const { t } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
@@ -44,27 +46,27 @@ export default function ConfirmDeletePlantDialog({
         result.error.httpStatus === 404 ||
         result.error.code === "plant_not_found"
       ) {
-        toast("Roslina nie istnieje lub brak dostepu.");
+        toast(t("plant.delete.missing"));
         onDeleted();
         onOpenChange(false);
         return;
       }
 
       if (result.error.httpStatus === 400) {
-        toast.error("Nie udalo sie usunac rosliny. Odswiez i sprobuj ponownie.");
+        toast.error(t("plant.delete.failedRefresh"));
         onError?.(result.error);
         return;
       }
 
       if (result.error.httpStatus && result.error.httpStatus >= 500) {
-        toast.error("Nie udalo sie usunac rosliny. Sprobuj ponownie.");
+        toast.error(t("plant.delete.failed"));
       }
 
       onError?.(result.error);
       return;
     }
 
-    toast.success("Roslina zostala usunieta.");
+    toast.success(t("plant.delete.success"));
     onDeleted();
     onOpenChange(false);
   };
@@ -73,18 +75,18 @@ export default function ConfirmDeletePlantDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Usunac rosline?</DialogTitle>
+          <DialogTitle>{t("plant.delete.title")}</DialogTitle>
           <DialogDescription>
-            Ta operacja jest nieodwracalna.
-            {plant ? ` Usuniesz rosline: ${plant.name}.` : ""}
+            {t("plant.delete.irreversible")}
+            {plant ? ` ${t("plant.delete.target", { name: plant.name })}` : ""}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Anuluj
+            {t("common.cancel")}
           </Button>
           <Button type="button" variant="destructive" onClick={handleDelete} disabled={!plant || isDeleting}>
-            {isDeleting ? "Usuwanie..." : "Usun"}
+            {isDeleting ? t("common.deleting") : t("common.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

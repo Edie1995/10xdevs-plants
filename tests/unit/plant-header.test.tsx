@@ -28,7 +28,7 @@ const buildHeader = () => ({
   iconKey: null,
   colorHex: null,
   statusTone: "neutral",
-  statusLabel: "OK",
+  statusKey: "status.ok",
   nextWateringDisplay: "Jutro",
   nextFertilizingDisplay: "Za tydzien",
 });
@@ -56,7 +56,7 @@ describe("PlantHeader", () => {
       />
     );
 
-    expect(screen.getByText("Ustaw harmonogram, aby korzystac z akcji pielegnacyjnych.")).toBeInTheDocument();
+    expect(screen.getByText("Ustaw harmonogram, aby korzystać z akcji pielęgnacyjnych.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ustaw harmonogram" }));
     expect(onNavigateToSchedule).toHaveBeenCalled();
   });
@@ -65,7 +65,7 @@ describe("PlantHeader", () => {
     const onApiError = vi.fn();
     const error: ApiErrorViewModel = {
       code: "fertilizing_disabled",
-      message: "Nawozenie jest wylaczone w tym sezonie.",
+      message: "Nawożenie jest wyłączone w tym sezonie.",
       httpStatus: 400,
     };
 
@@ -86,14 +86,14 @@ describe("PlantHeader", () => {
 
     await waitFor(() => {
       expect(onApiError).toHaveBeenCalledWith(error);
-      expect(screen.getByText("Nawozenie jest wylaczone w tym sezonie.")).toBeInTheDocument();
+      expect(screen.getByText("Nawożenie jest wyłączone w tym sezonie.")).toBeInTheDocument();
     });
   });
 
   it("shows toast when schedule is missing", async () => {
     const error: ApiErrorViewModel = {
       code: "schedule_missing",
-      message: "Ustaw harmonogram, aby korzystac z akcji.",
+      message: "Ustaw harmonogram, aby korzystać z akcji.",
       httpStatus: 400,
     };
 
@@ -113,7 +113,7 @@ describe("PlantHeader", () => {
     quickActionsPropsRef.current?.onError(error);
 
     await waitFor(() => {
-      expect(toast).toHaveBeenCalledWith("Ustaw harmonogram, aby korzystac z akcji.");
+      expect(toast).toHaveBeenCalledWith("Ustaw harmonogram, aby korzystać z akcji.");
     });
   });
 
@@ -135,7 +135,7 @@ describe("PlantHeader", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Edytuj" }));
-    fireEvent.click(screen.getByRole("button", { name: "Usun" }));
+    fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
 
     expect(onEdit).toHaveBeenCalled();
     expect(onDelete).toHaveBeenCalled();

@@ -8,6 +8,7 @@ import {
   type DashboardViewModel,
   type PaginationVM,
 } from "../../lib/dashboard/dashboard-viewmodel";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface DashboardDataState {
   data: DashboardViewModel | null;
@@ -42,6 +43,7 @@ const toPaginationVm = (
 };
 
 export const useDashboardData = (query: DashboardQueryState) => {
+  const { t } = useTranslation();
   const [state, setState] = useState<DashboardDataState>({
     data: null,
     error: null,
@@ -51,59 +53,62 @@ export const useDashboardData = (query: DashboardQueryState) => {
   });
   const latestQueryRef = useRef(query);
 
-  const fetchDashboard = useCallback(async (nextQuery: DashboardQueryState, options?: { isRefresh?: boolean }) => {
-    latestQueryRef.current = nextQuery;
-    setState((prev) => ({
-      ...prev,
-      error: null,
-      authRequired: false,
-      isLoading: prev.data === null,
-      isRefreshing: options?.isRefresh ?? prev.data !== null,
-    }));
-
-    const result = await apiGet<DashboardDto>("/api/dashboard", nextQuery);
-
-    setState((prev) => {
-      if (latestQueryRef.current !== nextQuery) {
-        return prev;
-      }
-
-      if (result.error) {
-        const authRequired = result.error.httpStatus === 401;
-        return {
-          ...prev,
-          error: result.error,
-          authRequired,
-          isLoading: false,
-          isRefreshing: false,
-        };
-      }
-
-      if (!result.data) {
-        return {
-          ...prev,
-          error: {
-            code: "empty_response",
-            message: "Brak danych z serwera.",
-            httpStatus: result.httpStatus,
-          },
-          isLoading: false,
-          isRefreshing: false,
-        };
-      }
-
-      const pagination = toPaginationVm(result.response, result.data.all_plants.length, nextQuery);
-
-      return {
+  const fetchDashboard = useCallback(
+    async (nextQuery: DashboardQueryState, options?: { isRefresh?: boolean }) => {
+      latestQueryRef.current = nextQuery;
+      setState((prev) => ({
         ...prev,
-        data: buildDashboardViewModel(result.data, pagination, nextQuery),
         error: null,
         authRequired: false,
-        isLoading: false,
-        isRefreshing: false,
-      };
-    });
-  }, []);
+        isLoading: prev.data === null,
+        isRefreshing: options?.isRefresh ?? prev.data !== null,
+      }));
+
+      const result = await apiGet<DashboardDto>("/api/dashboard", nextQuery);
+
+      setState((prev) => {
+        if (latestQueryRef.current !== nextQuery) {
+          return prev;
+        }
+
+        if (result.error) {
+          const authRequired = result.error.httpStatus === 401;
+          return {
+            ...prev,
+            error: result.error,
+            authRequired,
+            isLoading: false,
+            isRefreshing: false,
+          };
+        }
+
+        if (!result.data) {
+          return {
+            ...prev,
+            error: {
+              code: "empty_response",
+              message: t("data.empty"),
+              httpStatus: result.httpStatus,
+            },
+            isLoading: false,
+            isRefreshing: false,
+          };
+        }
+
+        const pagination = toPaginationVm(result.response, result.data.all_plants.length, nextQuery);
+
+        return {
+          ...prev,
+          data: buildDashboardViewModel(result.data, pagination, nextQuery),
+          error: null,
+          authRequired: false,
+          isLoading: false,
+          isRefreshing: false,
+        };
+      });
+    },
+    [t]
+  );
 
   useEffect(() => {
     fetchDashboard(query, { isRefresh: true });

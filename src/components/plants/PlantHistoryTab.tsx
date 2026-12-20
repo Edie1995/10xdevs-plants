@@ -7,6 +7,8 @@ import { useCareActionsList } from "../hooks/useCareActionsList";
 import type { CareActionsFilterVM } from "../../lib/plants/plant-history-viewmodel";
 import { mapCareLogToRow } from "../../lib/plants/plant-history-viewmodel";
 import { Button } from "../ui/button";
+import { useTranslation } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 export interface PlantHistoryTabProps {
   plantId: string;
@@ -14,13 +16,14 @@ export interface PlantHistoryTabProps {
   onApiError: (error: ApiErrorViewModel) => void;
 }
 
-const filterOptions: { value: CareActionsFilterVM["actionType"]; label: string }[] = [
-  { value: "all", label: "Wszystko" },
-  { value: "watering", label: "Podlewanie" },
-  { value: "fertilizing", label: "Nawozenie" },
+const filterOptions: { value: CareActionsFilterVM["actionType"]; labelKey: MessageKey }[] = [
+  { value: "all", labelKey: "history.all" },
+  { value: "watering", labelKey: "care.watering" },
+  { value: "fertilizing", labelKey: "care.fertilizing" },
 ];
 
 export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError }: PlantHistoryTabProps) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<CareActionsFilterVM>({ actionType: "all", limit: 50 });
   const { data, error, isLoading, isEmpty, refetch } = useCareActionsList(plantId, filter);
 
@@ -32,9 +35,9 @@ export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError 
     }
     onApiError(error);
     if (error.httpStatus && error.httpStatus >= 500) {
-      toast.error("Nie udalo sie pobrac historii. Sprobuj ponownie.");
+      toast.error(t("history.fetchFailedRetry"));
     }
-  }, [error, onApiError]);
+  }, [error, onApiError, t]);
 
   const rows = error ? fallbackRows : data;
 
@@ -42,8 +45,8 @@ export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError 
     <section className="rounded-xl border border-neutral-200 bg-white p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-neutral-900">Historia pielegnacji</h2>
-          <p className="text-sm text-neutral-600">Ostatnie dzialania pielegnacyjne dla rosliny.</p>
+          <h2 className="text-lg font-semibold text-neutral-900">{t("history.title")}</h2>
+          <p className="text-sm text-neutral-600">{t("history.description")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {filterOptions.map((option) => (
@@ -53,7 +56,7 @@ export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError 
               variant={filter.actionType === option.value ? "default" : "outline"}
               onClick={() => setFilter((prev) => ({ ...prev, actionType: option.value }))}
             >
-              {option.label}
+              {t(option.labelKey)}
             </Button>
           ))}
         </div>
@@ -61,9 +64,9 @@ export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError 
 
       {error && error.httpStatus && error.httpStatus >= 500 ? (
         <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          <div>Nie udalo sie pobrac historii.</div>
+          <div>{t("history.fetchFailed")}</div>
           <Button type="button" variant="outline" className="mt-2" onClick={refetch}>
-            Sprobuj ponownie
+            {t("common.retry")}
           </Button>
         </div>
       ) : null}
@@ -78,7 +81,7 @@ export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError 
 
       {!isLoading && isEmpty && rows.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-neutral-200 px-4 py-6 text-sm text-neutral-600">
-          Brak historii. Dodaj podlewanie lub nawozenie z szybkich akcji.
+          {t("history.empty")}
         </div>
       ) : null}
 
@@ -89,7 +92,7 @@ export default function PlantHistoryTab({ plantId, recentFromDetail, onApiError 
               key={row.id}
               className="flex items-center justify-between rounded-lg border border-neutral-200 px-4 py-3"
             >
-              <div className="text-sm font-medium text-neutral-800">{row.actionTypeLabel}</div>
+              <div className="text-sm font-medium text-neutral-800">{t(row.actionTypeKey)}</div>
               <div className="text-sm text-neutral-600">{row.performedAtDisplay}</div>
             </div>
           ))}

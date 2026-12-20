@@ -1,11 +1,13 @@
 /// <reference types="astro/client" />
 
 import type { SupabaseClient } from "./db/supabase.client.ts";
+import type { Locale } from "./lib/i18n";
 
 declare global {
   namespace App {
     interface Locals {
       supabase: SupabaseClient;
+      locale: Locale;
       user?: {
         id: string;
         email: string | null;

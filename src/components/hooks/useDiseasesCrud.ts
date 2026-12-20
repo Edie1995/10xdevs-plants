@@ -13,6 +13,7 @@ import {
   type DiseaseItemVM,
   validateDiseaseDraft,
 } from "../../lib/plants/plant-diseases-viewmodel";
+import { useTranslation } from "@/lib/i18n/react";
 
 const confirmWindowMs = 5000;
 
@@ -32,6 +33,7 @@ export const useDiseasesCrud = (
   initialDiseases: DiseaseDto[],
   onApiError?: (error: ApiErrorViewModel) => void
 ) => {
+  const { t } = useTranslation();
   const [items, setItems] = useState<DiseaseItemVM[]>(() => initialDiseases.map(buildItem));
   const timersRef = useRef<Map<string, number>>(new Map());
 
@@ -53,7 +55,7 @@ export const useDiseasesCrud = (
 
   const add = useCallback(
     async (draft: DiseaseDraftVM) => {
-      const validation = validateDiseaseDraft(draft);
+      const validation = validateDiseaseDraft(draft, t);
       if (validation) {
         return { data: null, error: null, validation };
       }
@@ -80,7 +82,7 @@ export const useDiseasesCrud = (
 
       return { data: response.data, error: null, validation: null };
     },
-    [onApiError, plantId]
+    [onApiError, plantId, t]
   );
 
   const startEdit = useCallback((id: string) => {
@@ -134,7 +136,7 @@ export const useDiseasesCrud = (
         return { data: null, error: null, validation: null };
       }
 
-      const validation = validateDiseaseDraft(current.draft);
+      const validation = validateDiseaseDraft(current.draft, t);
       if (validation) {
         setItem(id, { errors: validation });
         return { data: null, error: null, validation };
@@ -176,7 +178,7 @@ export const useDiseasesCrud = (
 
       return { data: response.data, error: null, validation: null };
     },
-    [items, onApiError, plantId, setItem]
+    [items, onApiError, plantId, setItem, t]
   );
 
   const requestDelete = useCallback(

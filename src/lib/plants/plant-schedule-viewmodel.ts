@@ -1,5 +1,6 @@
 import type { ApiErrorViewModel } from "../api/api-client";
 import type { Season, SeasonalScheduleCommand, SeasonalScheduleDto, UpdateSchedulesCommand } from "../../types";
+import { defaultTranslator, type Translator } from "@/lib/i18n";
 
 export interface PlantScheduleEditorVM {
   values: Record<Season, SeasonalScheduleCommand>;
@@ -44,17 +45,20 @@ export const buildUpdateSchedulesCommand = (editor: PlantScheduleEditorVM): Upda
   schedules: seasons.map((season) => editor.values[season] ?? emptySchedule(season)),
 });
 
-export const validateScheduleEditor = (editor: PlantScheduleEditorVM): ScheduleErrorsVM | null => {
+export const validateScheduleEditor = (
+  editor: PlantScheduleEditorVM,
+  t: Translator = defaultTranslator
+): ScheduleErrorsVM | null => {
   const errors: ScheduleErrorsVM = { seasons: {} };
   const seasonsErrors = errors.seasons ?? {};
   errors.seasons = seasonsErrors;
 
   const validateInterval = (value: number) => {
     if (!Number.isInteger(value)) {
-      return "Wpisz liczbe calkowita.";
+      return t("validation.integer");
     }
     if (value < 0 || value > 365) {
-      return "Dozwolony zakres 0-365.";
+      return t("validation.intervalRange");
     }
     return null;
   };
@@ -125,15 +129,18 @@ export const mapScheduleApiErrors = (error: ApiErrorViewModel): ScheduleErrorsVM
   return hasErrors ? errors : null;
 };
 
-export const getScheduleStatusMessage = (state: { status: string; error?: ApiErrorViewModel }) => {
+export const getScheduleStatusMessage = (
+  state: { status: string; error?: ApiErrorViewModel },
+  t: Translator = defaultTranslator
+) => {
   if (state.status === "missing") {
-    return "Nie masz jeszcze ustawionego harmonogramu.";
+    return t("schedule.missing");
   }
   if (state.status === "incomplete") {
-    return "Harmonogram jest niepelny. Uzupelnij wszystkie sezony.";
+    return t("schedule.incomplete");
   }
   if (state.status === "error") {
-    return state.error?.message ?? "Nie udalo sie pobrac harmonogramu.";
+    return state.error?.message ?? t("schedule.fetchFailed");
   }
   return null;
 };

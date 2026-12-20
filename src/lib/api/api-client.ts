@@ -1,4 +1,5 @@
 import type { ApiResponseDto } from "@/types";
+import { getDocumentLocale, getTranslator } from "@/lib/i18n";
 
 export interface ApiErrorViewModel {
   code: string;
@@ -57,10 +58,12 @@ const parseJson = <T>(payload: string): ApiResponseDto<T> | null => {
 };
 
 const buildError = <T>(response: Response, payload: ApiResponseDto<T> | null): ApiErrorViewModel => {
+  const t = getTranslator(getDocumentLocale());
+
   if (payload?.error) {
     return {
       code: payload.error.code ?? "unknown_error",
-      message: payload.error.message ?? "Nieoczekiwany blad.",
+      message: payload.error.message ?? t("common.unexpectedError"),
       details: payload.error.details,
       httpStatus: response.status,
     };
@@ -69,14 +72,14 @@ const buildError = <T>(response: Response, payload: ApiResponseDto<T> | null): A
   if (!response.ok) {
     return {
       code: `http_${response.status}`,
-      message: response.statusText || "Nieoczekiwany blad.",
+      message: t("common.unexpectedError"),
       httpStatus: response.status,
     };
   }
 
   return {
     code: "unknown_error",
-    message: "Nieoczekiwany blad.",
+    message: t("common.unexpectedError"),
     httpStatus: response.status,
   };
 };

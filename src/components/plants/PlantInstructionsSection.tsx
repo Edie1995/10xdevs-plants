@@ -1,5 +1,6 @@
 import type { NewPlantFormErrors, NewPlantFormValues } from "../../lib/plants/new-plant-viewmodel";
 import { cn } from "../../lib/utils";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface PlantInstructionsSectionProps {
   values: NewPlantFormValues;
@@ -13,6 +14,7 @@ const textareaStyles =
 const maxLength = 2000;
 
 export default function PlantInstructionsSection({ values, errors, onChange }: PlantInstructionsSectionProps) {
+  const { t } = useTranslation();
   const wateringError = errors.fields?.watering_instructions;
   const repottingError = errors.fields?.repotting_instructions;
   const propagationError = errors.fields?.propagation_instructions;
@@ -21,13 +23,13 @@ export default function PlantInstructionsSection({ values, errors, onChange }: P
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-neutral-900">Instrukcje i notatki</h2>
-        <p className="text-sm text-neutral-600">Dodatkowe informacje dotyczace pielegnacji.</p>
+        <h2 className="text-base font-semibold text-neutral-900">{t("form.instructions.title")}</h2>
+        <p className="text-sm text-neutral-600">{t("form.instructions.description")}</p>
       </div>
       <div className="grid gap-4">
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="watering-instructions">
-            Podlewanie
+            {t("care.watering")}
           </label>
           <textarea
             id="watering-instructions"
@@ -51,7 +53,7 @@ export default function PlantInstructionsSection({ values, errors, onChange }: P
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="repotting-instructions">
-            Przesadzanie
+            {t("form.repotting")}
           </label>
           <textarea
             id="repotting-instructions"
@@ -75,7 +77,7 @@ export default function PlantInstructionsSection({ values, errors, onChange }: P
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="propagation-instructions">
-            Rozmnazanie
+            {t("form.propagation")}
           </label>
           <textarea
             id="propagation-instructions"
@@ -99,7 +101,7 @@ export default function PlantInstructionsSection({ values, errors, onChange }: P
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="plant-notes">
-            Notatki
+            {t("form.notes")}
           </label>
           <textarea
             id="plant-notes"

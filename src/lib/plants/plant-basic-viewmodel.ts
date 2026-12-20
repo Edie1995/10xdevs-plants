@@ -1,4 +1,5 @@
 import type { DifficultyLevel, PlantCardDetailDto, PlantCardUpdateCommand } from "../../types";
+import { defaultTranslator, type Translator } from "@/lib/i18n";
 
 export interface PlantBasicDraftVM {
   name: string;
@@ -68,7 +69,10 @@ export const buildPlantBasicDiff = (base: PlantBasicDraftVM, draft: PlantBasicDr
   return diff;
 };
 
-export const validatePlantBasicDraft = (draft: PlantBasicDraftVM): PlantBasicErrorsVM | null => {
+export const validatePlantBasicDraft = (
+  draft: PlantBasicDraftVM,
+  t: Translator = defaultTranslator
+): PlantBasicErrorsVM | null => {
   const errors: PlantBasicErrorsVM = { fields: {} };
   const fields = errors.fields ?? {};
   errors.fields = fields;
@@ -76,7 +80,7 @@ export const validatePlantBasicDraft = (draft: PlantBasicDraftVM): PlantBasicErr
   const checkMax = (field: keyof PlantBasicDraftVM, max: number) => {
     const value = draft[field];
     if (typeof value === "string" && value.trim().length > max) {
-      fields[field] = `Maksymalnie ${max} znakow.`;
+      fields[field] = t("validation.maxLength", { max });
     }
   };
 
@@ -91,7 +95,7 @@ export const validatePlantBasicDraft = (draft: PlantBasicDraftVM): PlantBasicErr
   checkMax("icon_key", 50);
 
   if (draft.color_hex && !COLOR_REGEX.test(draft.color_hex.trim())) {
-    fields.color_hex = "Niepoprawny format koloru.";
+    fields.color_hex = t("validation.colorFormat");
   }
 
   const hasErrors = Boolean(errors.form) || Object.keys(errors.fields ?? {}).length > 0;

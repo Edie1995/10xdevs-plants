@@ -46,7 +46,7 @@ describe("PlantDiseasesTab", () => {
   it("shows empty state when there are no diseases", () => {
     render(<PlantDiseasesTab plantId="plant-1" initialDiseases={[]} onApiError={vi.fn()} />);
 
-    expect(screen.getByText("Brak chorob. Dodaj pierwsza pozycje, aby uzupelnic dane.")).toBeInTheDocument();
+    expect(screen.getByText("Brak chorób. Dodaj pierwszą pozycję, aby uzupełnić dane.")).toBeInTheDocument();
   });
 
   it("shows validation errors before calling add", async () => {
@@ -57,10 +57,10 @@ describe("PlantDiseasesTab", () => {
 
     render(<PlantDiseasesTab plantId="plant-1" initialDiseases={[]} onApiError={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobę" }));
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Popraw bledy w formularzu.");
+      expect(toast.error).toHaveBeenCalledWith("Popraw błędy w formularzu.");
       expect(screen.getByText("Wymagane")).toBeInTheDocument();
     });
   });
@@ -75,7 +75,7 @@ describe("PlantDiseasesTab", () => {
     render(<PlantDiseasesTab plantId="plant-1" initialDiseases={[]} onApiError={vi.fn()} />);
 
     fireEvent.change(screen.getByLabelText("Nazwa choroby *"), { target: { value: "Plamki" } });
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobę" }));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("Blad zapisu");
@@ -93,10 +93,10 @@ describe("PlantDiseasesTab", () => {
     render(<PlantDiseasesTab plantId="plant-1" initialDiseases={[]} onApiError={vi.fn()} />);
 
     fireEvent.change(screen.getByLabelText("Nazwa choroby *"), { target: { value: "Plamki" } });
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobę" }));
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Nie udalo sie dodac choroby.");
+      expect(toast.error).toHaveBeenCalledWith("Nie udało się dodać choroby.");
     });
   });
 
@@ -105,10 +105,10 @@ describe("PlantDiseasesTab", () => {
 
     const input = screen.getByLabelText("Nazwa choroby *") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Plamki" } });
-    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj chorobę" }));
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith("Dodano chorobe.");
+      expect(toast.success).toHaveBeenCalledWith("Dodano chorobę.");
       expect(input.value).toBe("");
     });
   });

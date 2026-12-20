@@ -19,7 +19,7 @@ describe("PlantsToolbar", () => {
     fireEvent.change(screen.getByLabelText("Szukaj"), { target: { value: "x".repeat(51) } });
     fireEvent.click(screen.getByRole("button", { name: "Szukaj" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Maksymalnie 50 znakow.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Maksymalnie 50 znaków.");
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -41,7 +41,7 @@ describe("PlantsToolbar", () => {
     fireEvent.click(screen.getByRole("button", { name: "Szukaj" }));
     expect(screen.getByRole("alert")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Wyczysc" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wyczyść" }));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByLabelText("Szukaj")).toHaveValue("");
     expect(onClear).toHaveBeenCalledTimes(1);

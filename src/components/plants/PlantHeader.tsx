@@ -17,6 +17,8 @@ import icon9 from "../../assets/icons/9.ico";
 import icon10 from "../../assets/icons/10.ico";
 import icon11 from "../../assets/icons/11.ico";
 import icon12 from "../../assets/icons/12.ico";
+import { useTranslation } from "@/lib/i18n/react";
+import type { Translator } from "@/lib/i18n";
 
 export interface PlantHeaderProps {
   plant: PlantHeaderVM;
@@ -48,17 +50,17 @@ const iconMap: Record<string, string> = {
   "12": icon12,
 };
 
-const getInlineErrorMessage = (error: ApiErrorViewModel) => {
+const getInlineErrorMessage = (error: ApiErrorViewModel, t: Translator) => {
   if (error.code === "fertilizing_disabled") {
-    return "Nawozenie jest wylaczone w tym sezonie.";
+    return t("care.fertilizingDisabled");
   }
 
   if (error.code === "performed_at_in_future") {
-    return "Nie mozna zapisac akcji z przyszla data.";
+    return t("care.futureDate");
   }
 
   if (error.httpStatus === 400) {
-    return "Nie udalo sie zapisac akcji.";
+    return t("care.actionFailed");
   }
 
   return error.message;
@@ -74,6 +76,7 @@ export default function PlantHeader({
   onNavigateToSchedule,
   onApiError,
 }: PlantHeaderProps) {
+  const { t } = useTranslation();
   const [actionError, setActionError] = useState<ApiErrorViewModel | null>(null);
   const iconLabel = plant.iconKey ?? plant.name.charAt(0).toUpperCase();
   const iconSrc = plant.iconKey ? iconMap[plant.iconKey] : undefined;
@@ -81,7 +84,7 @@ export default function PlantHeader({
 
   const handleError = (error: ApiErrorViewModel) => {
     if (error.code === "schedule_missing") {
-      toast("Ustaw harmonogram, aby korzystac z akcji.");
+      toast(t("care.scheduleRequired"));
     }
 
     setActionError(error);
@@ -102,17 +105,17 @@ export default function PlantHeader({
           <div>
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold text-neutral-900">{plant.name}</h1>
-              <Badge className={statusToneClasses[plant.statusTone]}>{plant.statusLabel}</Badge>
+              <Badge className={statusToneClasses[plant.statusTone]}>{t(plant.statusKey)}</Badge>
             </div>
             <div className="mt-3 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
               <div className="flex items-center justify-between gap-6">
-                <span>Podlewanie</span>
+                <span>{t("care.watering")}</span>
                 <span className="rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-800">
                   {plant.nextWateringDisplay}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-6">
-                <span>Nawozenie</span>
+                <span>{t("care.fertilizing")}</span>
                 <span className="rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-800">
                   {plant.nextFertilizingDisplay}
                 </span>
@@ -123,20 +126,20 @@ export default function PlantHeader({
 
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" onClick={onEdit}>
-            Edytuj
+            {t("common.edit")}
           </Button>
           <Button type="button" variant="destructive" onClick={onDelete}>
-            Usun
+            {t("common.delete")}
           </Button>
         </div>
       </div>
 
       {scheduleBlocking ? (
         <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-          Ustaw harmonogram, aby korzystac z akcji pielegnacyjnych.
+          {t("care.scheduleRequiredLong")}
           <div className="mt-2">
             <Button type="button" variant="outline" onClick={onNavigateToSchedule}>
-              Ustaw harmonogram
+              {t("care.setSchedule")}
             </Button>
           </div>
         </div>
@@ -144,7 +147,7 @@ export default function PlantHeader({
 
       {actionError && !scheduleBlocking ? (
         <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {getInlineErrorMessage(actionError)}
+          {getInlineErrorMessage(actionError, t)}
         </div>
       ) : null}
 

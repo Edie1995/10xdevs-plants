@@ -3,8 +3,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { apiPost } from "../../lib/api/api-client";
 import { Button } from "../ui/button";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
-export default function LogoutButton() {
+function LogoutButton() {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleLogout = async () => {
@@ -17,17 +19,19 @@ export default function LogoutButton() {
     setIsSubmitting(false);
 
     if (result.error) {
-      toast.error(result.error.message ?? "Nie udalo sie wylogowac.");
+      toast.error(result.error.message ?? t("auth.logoutFailed"));
       return;
     }
 
-    toast.success("Wylogowano.");
+    toast.success(t("auth.loggedOut"));
     window.location.href = "/";
   };
 
   return (
     <Button type="button" variant="outline" onClick={handleLogout} disabled={isSubmitting}>
-      {isSubmitting ? "Wylogowywanie..." : "Wyloguj"}
+      {isSubmitting ? t("auth.loggingOut") : t("auth.logout")}
     </Button>
   );
 }
+
+export default withI18n(LogoutButton);

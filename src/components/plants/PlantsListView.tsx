@@ -11,12 +11,14 @@ import { usePlantsData } from "../hooks/usePlantsData";
 import { PLANTS_LIST_QUERY_DEFAULTS } from "../../lib/plants/plants-list-viewmodel";
 import { Button } from "../ui/button";
 import type { PlantCardVM } from "../../lib/dashboard/dashboard-viewmodel";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 interface PlantsListViewProps {
   initialUrl: string;
 }
 
-export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
+function PlantsListView({ initialUrl }: PlantsListViewProps) {
+  const { t } = useTranslation();
   const { query, setQuery } = usePlantsQueryState();
   const { data, error, isLoading, isRefreshing, authRequired, refetch } = usePlantsData(query);
   const lastToastRef = useRef<string | null>(null);
@@ -40,11 +42,11 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
       setQuery(PLANTS_LIST_QUERY_DEFAULTS, { replace: true });
       const toastKey = "plants:query-reset";
       if (lastToastRef.current !== toastKey) {
-        toast.info("Przywrocono domyslne filtry.");
+        toast.info(t("data.filtersReset"));
         lastToastRef.current = toastKey;
       }
     }
-  }, [error, setQuery]);
+  }, [error, setQuery, t]);
 
   useEffect(() => {
     if (!error) {
@@ -57,16 +59,16 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
     }
 
     if (error.code === "empty_response") {
-      toast.error("Brak danych z serwera. Sprobuj ponownie.");
+      toast.error(t("data.emptyRetry"));
       lastToastRef.current = toastKey;
       return;
     }
 
     if (typeof error.httpStatus === "number" && error.httpStatus >= 500) {
-      toast.error("Nie udalo sie pobrac danych. Sprobuj ponownie.");
+      toast.error(t("data.fetchFailed"));
       lastToastRef.current = toastKey;
     }
-  }, [error]);
+  }, [error, t]);
 
   const items = data?.items ?? [];
   const pagination = data?.pagination ?? {
@@ -94,17 +96,15 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
     <main className="mx-auto w-full max-w-5xl px-6 py-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-900">Rosliny</h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            {isRefreshing ? "Odswiezanie danych..." : "Przegladaj swoje rosliny i dbaj o terminy."}
-          </p>
+          <h1 className="text-2xl font-semibold text-neutral-900">{t("plants.title")}</h1>
+          <p className="mt-1 text-sm text-neutral-600">{isRefreshing ? t("data.refreshing") : t("plants.subtitle")}</p>
         </div>
         <Button
           type="button"
           data-test-id="plants-list-add-button"
           onClick={() => (window.location.href = "/app/plants/new")}
         >
-          Dodaj roslina
+          {t("garden.addPlant")}
         </Button>
       </div>
 
@@ -120,18 +120,16 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
       {error &&
       (error.code === "empty_response" || (typeof error.httpStatus === "number" && error.httpStatus >= 500)) ? (
         <section className="mt-10 rounded-xl border border-red-200 bg-red-50 p-6">
-          <h2 className="text-base font-semibold text-red-800">Cos poszlo nie tak.</h2>
+          <h2 className="text-base font-semibold text-red-800">{t("common.somethingWrong")}</h2>
           <p className="mt-2 text-sm text-red-700">
-            {error.code === "empty_response"
-              ? "Brak danych z serwera. Sprobuj ponownie."
-              : "Nie udalo sie pobrac danych. Sprobuj ponownie."}
+            {error.code === "empty_response" ? t("data.emptyRetry") : t("data.fetchFailed")}
           </p>
           <button
             type="button"
             className="mt-4 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white"
             onClick={refetch}
           >
-            Sprobuj ponownie
+            {t("common.retry")}
           </button>
         </section>
       ) : null}
@@ -139,9 +137,9 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
       {emptyGarden ? (
         <section className="mt-10">
           <EmptyState
-            title="Twoj ogrod jest pusty."
-            description="Dodaj pierwsza roslina, aby zaczac."
-            primaryAction={{ label: "Dodaj roslina", href: "/app/plants/new" }}
+            title={t("garden.emptyTitle")}
+            description={t("garden.emptyDescription")}
+            primaryAction={{ label: t("garden.addPlant"), href: "/app/plants/new" }}
           />
         </section>
       ) : null}
@@ -159,17 +157,17 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
           emptyState={
             noResults
               ? {
-                  title: `Brak wynikow dla: ${query.search ?? ""}`,
+                  title: t("search.noResults", { query: query.search ?? "" }),
                   primaryAction: {
-                    label: "Wyczysc wyszukiwanie",
+                    label: t("search.clearSearch"),
                     onClick: () => setQuery((prev) => ({ ...prev, search: undefined, page: 1 })),
                   },
                 }
               : emptyGarden
                 ? {
-                    title: "Twoj ogrod jest pusty.",
-                    description: "Dodaj pierwsza roslina, aby zaczac.",
-                    primaryAction: { label: "Dodaj roslina", href: "/app/plants/new" },
+                    title: t("garden.emptyTitle"),
+                    description: t("garden.emptyDescription"),
+                    primaryAction: { label: t("garden.addPlant"), href: "/app/plants/new" },
                   }
                 : undefined
           }
@@ -200,3 +198,5 @@ export default function PlantsListView({ initialUrl }: PlantsListViewProps) {
     </main>
   );
 }
+
+export default withI18n(PlantsListView);

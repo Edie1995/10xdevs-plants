@@ -130,9 +130,9 @@ export default class NewPlantPage {
   private getDifficultyLabel(value: BasicsFields["difficulty"]) {
     switch (value) {
       case "easy":
-        return "Latwy";
+        return "Łatwy";
       case "medium":
-        return "Sredni";
+        return "Średni";
       case "hard":
         return "Trudny";
       default:

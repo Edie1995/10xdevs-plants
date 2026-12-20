@@ -1,5 +1,6 @@
 import type { PlantCardDetailDto } from "../../types";
 import { mapPlantCardDto } from "../dashboard/dashboard-viewmodel";
+import type { MessageKey } from "@/lib/i18n";
 
 export interface PlantHeaderVM {
   id: string;
@@ -7,7 +8,7 @@ export interface PlantHeaderVM {
   iconKey: string | null;
   colorHex: string | null;
   statusPriority: 0 | 1 | 2;
-  statusLabel: "Pilne" | "Na dziś" | "OK";
+  statusKey: MessageKey;
   statusTone: "danger" | "warning" | "neutral";
   nextWateringDisplay: string;
   nextFertilizingDisplay: string;
@@ -26,7 +27,7 @@ export const mapPlantDetailToHeader = (plant: PlantCardDetailDto): PlantHeaderVM
     iconKey: cardVm.iconKey,
     colorHex: cardVm.colorHex,
     statusPriority: cardVm.statusPriority,
-    statusLabel: cardVm.statusLabel,
+    statusKey: cardVm.statusKey,
     statusTone: cardVm.statusTone,
     nextWateringDisplay: cardVm.nextWateringDisplay,
     nextFertilizingDisplay: cardVm.nextFertilizingDisplay,

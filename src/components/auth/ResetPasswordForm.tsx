@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { apiPost } from "../../lib/api/api-client";
 import AuthFormShell from "./AuthFormShell";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 interface ResetPasswordErrors {
   password?: string;
@@ -14,7 +15,8 @@ interface ResetPasswordErrors {
 
 const MIN_PASSWORD_LENGTH = 8;
 
-export default function ResetPasswordForm() {
+function ResetPasswordForm() {
+  const { t } = useTranslation();
   const passwordId = useId();
   const confirmPasswordId = useId();
   const passwordErrorId = useId();
@@ -35,15 +37,15 @@ export default function ResetPasswordForm() {
     const nextErrors: ResetPasswordErrors = {};
 
     if (!password) {
-      nextErrors.password = "Podaj nowe haslo.";
+      nextErrors.password = t("auth.newPasswordRequired");
     } else if (password.length < MIN_PASSWORD_LENGTH) {
-      nextErrors.password = `Haslo musi miec co najmniej ${MIN_PASSWORD_LENGTH} znakow.`;
+      nextErrors.password = t("auth.passwordTooShort", { min: MIN_PASSWORD_LENGTH });
     }
 
     if (!confirmPassword) {
-      nextErrors.confirmPassword = "Potwierdz haslo.";
+      nextErrors.confirmPassword = t("auth.confirmPasswordRequired");
     } else if (password && confirmPassword !== password) {
-      nextErrors.confirmPassword = "Hasla musza byc takie same.";
+      nextErrors.confirmPassword = t("auth.passwordsMismatch");
     }
 
     setErrors(nextErrors);
@@ -61,23 +63,23 @@ export default function ResetPasswordForm() {
     setIsSubmitting(false);
 
     if (result.error) {
-      setFormError(result.error.message ?? "Nieoczekiwany blad.");
+      setFormError(result.error.message ?? t("common.unexpectedError"));
       return;
     }
 
-    toast.success("Haslo zostalo zmienione. Zaloguj sie ponownie.");
+    toast.success(t("auth.reset.success"));
     window.location.href = "/auth/login";
   };
 
   return (
     <AuthFormShell
-      title="Ustaw nowe haslo"
-      description="Wpisz nowe haslo, aby odzyskac dostep do konta."
+      title={t("auth.reset.title")}
+      description={t("auth.reset.description")}
       footer={
         <span>
-          Nie masz aktywnego linku?{" "}
+          {t("auth.reset.noLink")}{" "}
           <a href="/auth/forgot-password" className="font-medium text-neutral-900 underline-offset-4 hover:underline">
-            Wyslij link ponownie
+            {t("auth.reset.resend")}
           </a>
           .
         </span>
@@ -91,7 +93,7 @@ export default function ResetPasswordForm() {
         ) : null}
         <div className="space-y-1">
           <label htmlFor={passwordId} className="text-sm font-medium text-neutral-800">
-            Nowe haslo
+            {t("auth.newPassword")}
           </label>
           <Input
             id={passwordId}
@@ -111,7 +113,7 @@ export default function ResetPasswordForm() {
         </div>
         <div className="space-y-1">
           <label htmlFor={confirmPasswordId} className="text-sm font-medium text-neutral-800">
-            Potwierdz haslo
+            {t("auth.confirmPassword")}
           </label>
           <Input
             id={confirmPasswordId}
@@ -130,9 +132,11 @@ export default function ResetPasswordForm() {
           ) : null}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Zapisywanie..." : "Zapisz nowe haslo"}
+          {isSubmitting ? t("common.saving") : t("auth.reset.submit")}
         </Button>
       </form>
     </AuthFormShell>
   );
 }
+
+export default withI18n(ResetPasswordForm);

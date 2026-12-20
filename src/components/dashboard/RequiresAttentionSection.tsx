@@ -1,6 +1,7 @@
 import type { PlantCardVM } from "../../lib/dashboard/dashboard-viewmodel";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import PlantCard from "../plants/PlantCard";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface RequiresAttentionSectionProps {
   items: PlantCardVM[];
@@ -9,6 +10,8 @@ interface RequiresAttentionSectionProps {
 }
 
 export default function RequiresAttentionSection(props: RequiresAttentionSectionProps) {
+  const { t } = useTranslation();
+
   if (!props.items.length) {
     return null;
   }
@@ -18,7 +21,7 @@ export default function RequiresAttentionSection(props: RequiresAttentionSection
       <Card>
         <CardHeader>
           <CardTitle className="text-lg text-emerald-800" data-test-id="requires-attention-title">
-            Wymagaja uwagi
+            {t("dashboard.requiresAttention")}
           </CardTitle>
         </CardHeader>
         <CardContent>

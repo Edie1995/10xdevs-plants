@@ -10,7 +10,7 @@ const buildPlant = (overrides: Partial<PlantCardVM>): PlantCardVM => ({
   colorHex: null,
   difficulty: "easy",
   statusPriority: 2,
-  statusLabel: "OK",
+  statusKey: "status.ok",
   statusTone: "neutral",
   nextWateringAt: null,
   nextFertilizingAt: null,
@@ -36,10 +36,10 @@ describe("PlantsListContent.buildSections", () => {
 
   it("groups items by statusPriority and keeps section order", () => {
     const items: PlantCardVM[] = [
-      buildPlant({ id: "urgent-1", statusPriority: 0, statusLabel: "Pilne", statusTone: "danger" }),
-      buildPlant({ id: "ok-1", statusPriority: 2, statusLabel: "OK", statusTone: "neutral" }),
-      buildPlant({ id: "today-1", statusPriority: 1, statusLabel: "Na dziś", statusTone: "warning" }),
-      buildPlant({ id: "urgent-2", statusPriority: 0, statusLabel: "Pilne", statusTone: "danger" }),
+      buildPlant({ id: "urgent-1", statusPriority: 0, statusKey: "status.urgent", statusTone: "danger" }),
+      buildPlant({ id: "ok-1", statusPriority: 2, statusKey: "status.ok", statusTone: "neutral" }),
+      buildPlant({ id: "today-1", statusPriority: 1, statusKey: "status.today", statusTone: "warning" }),
+      buildPlant({ id: "urgent-2", statusPriority: 0, statusKey: "status.urgent", statusTone: "danger" }),
     ];
 
     const result = buildSections(items);
@@ -47,7 +47,7 @@ describe("PlantsListContent.buildSections", () => {
     expect(
       result.map((section) => ({
         id: section.id,
-        title: section.title,
+        titleKey: section.titleKey,
         items: section.items.map((plant) => plant.id),
       }))
     ).toMatchInlineSnapshot(`
@@ -58,21 +58,21 @@ describe("PlantsListContent.buildSections", () => {
             "urgent-1",
             "urgent-2",
           ],
-          "title": "Pilne",
+          "titleKey": "status.urgent",
         },
         {
           "id": "today",
           "items": [
             "today-1",
           ],
-          "title": "Na dzis",
+          "titleKey": "status.today",
         },
         {
           "id": "ok",
           "items": [
             "ok-1",
           ],
-          "title": "OK",
+          "titleKey": "status.ok",
         },
       ]
     `);
@@ -80,8 +80,8 @@ describe("PlantsListContent.buildSections", () => {
 
   it("filters out empty sections when only one priority exists", () => {
     const items: PlantCardVM[] = [
-      buildPlant({ id: "today-1", statusPriority: 1, statusLabel: "Na dziś", statusTone: "warning" }),
-      buildPlant({ id: "today-2", statusPriority: 1, statusLabel: "Na dziś", statusTone: "warning" }),
+      buildPlant({ id: "today-1", statusPriority: 1, statusKey: "status.today", statusTone: "warning" }),
+      buildPlant({ id: "today-2", statusPriority: 1, statusKey: "status.today", statusTone: "warning" }),
     ];
 
     const result = buildSections(items);

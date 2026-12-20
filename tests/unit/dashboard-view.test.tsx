@@ -118,7 +118,7 @@ describe("DashboardView", () => {
 
     await waitFor(() => {
       expect(setQuery).toHaveBeenCalledWith(DASHBOARD_QUERY_DEFAULTS, { replace: true });
-      expect(toast.info).toHaveBeenCalledWith("Przywrocono domyslne filtry.");
+      expect(toast.info).toHaveBeenCalledWith("Przywrócono domyślne filtry.");
     });
 
     rerender(<DashboardView initialUrl="http://example.test/app" />);
@@ -135,12 +135,12 @@ describe("DashboardView", () => {
 
     render(<DashboardView initialUrl="http://example.test/app" />);
 
-    expect(await screen.findByText("Cos poszlo nie tak.")).toBeInTheDocument();
+    expect(await screen.findByText("Coś poszło nie tak.")).toBeInTheDocument();
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("Brak danych z serwera. Sprobuj ponownie.");
+      expect(toast.error).toHaveBeenCalledWith("Brak danych z serwera. Spróbuj ponownie.");
     });
 
-    screen.getByRole("button", { name: "Sprobuj ponownie" }).click();
+    screen.getByRole("button", { name: "Spróbuj ponownie" }).click();
     expect(refetch).toHaveBeenCalled();
   });
 
@@ -167,8 +167,8 @@ describe("DashboardView", () => {
     expect(props).toEqual(
       expect.objectContaining({
         emptyState: expect.objectContaining({
-          title: "Brak wynikow dla: Monstera",
-          primaryAction: expect.objectContaining({ label: "Wyczysc wyszukiwanie" }),
+          title: "Brak wyników dla: Monstera",
+          primaryAction: expect.objectContaining({ label: "Wyczyść wyszukiwanie" }),
         }),
       })
     );

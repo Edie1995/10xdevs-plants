@@ -60,7 +60,7 @@ describe("DashboardToolbar", () => {
     fireEvent.change(screen.getByLabelText("Szukaj"), { target: { value: "x".repeat(51) } });
     fireEvent.click(screen.getByRole("button", { name: "Szukaj" }));
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Maksymalnie 50 znakow.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Maksymalnie 50 znaków.");
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -70,7 +70,7 @@ describe("DashboardToolbar", () => {
 
     fireEvent.change(screen.getByLabelText("Szukaj"), { target: { value: "x".repeat(51) } });
     fireEvent.click(screen.getByRole("button", { name: "Szukaj" }));
-    fireEvent.click(screen.getByRole("button", { name: "Wyczysc" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wyczyść" }));
 
     expect(onClear).toHaveBeenCalled();
     expect(screen.getByLabelText("Szukaj")).toHaveValue("");
@@ -106,7 +106,7 @@ describe("DashboardToolbar", () => {
     render(<DashboardToolbar query={buildQuery()} onChange={onChange} onSubmit={vi.fn()} onClear={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Nazwa" }));
-    fireEvent.click(screen.getByRole("button", { name: "Malejaco" }));
+    fireEvent.click(screen.getByRole("button", { name: "Malejąco" }));
 
     expect(onChange).toHaveBeenCalledWith({ sort: "name" });
     expect(onChange).toHaveBeenCalledWith({ direction: "desc" });

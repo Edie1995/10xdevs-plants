@@ -1,4 +1,6 @@
 ---
+import { getTranslator } from "@/lib/i18n";
+import LanguageSwitcher from "@/components/i18n/LanguageSwitcher";
 import "../styles/global.css";
 import { Toaster } from "@/components/ui/sonner";
 import AppTopNav from "@/components/app/AppTopNav.astro";
@@ -17,16 +19,18 @@ const { title = "Greenie", activeRoute } = Astro.props;
 const activePathname = Astro.url.pathname;
 const resolvedTitle = title ? `${title} | Greenie` : "Greenie";
 const resolvedItems = appNavItems;
-const activeLabel =
-  activeRoute === "dashboard"
-    ? "Dashboard"
-    : activeRoute === "plants"
-      ? "Rosliny"
-      : (resolvedItems.find((item) => activePathname.startsWith(item.href))?.label ?? title);
+
+const { locale } = Astro.locals;
+const t = getTranslator(locale);
+
+const activeItem =
+  resolvedItems.find((item) => item.key === activeRoute) ??
+  resolvedItems.find((item) => activePathname.startsWith(item.href));
+const activeLabel = activeItem ? t(activeItem.labelKey) : title;
 ---
 
 <!doctype html>
-<html lang="pl">
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
@@ -39,7 +43,7 @@ const activeLabel =
       <div class="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
         <div class="flex items-center gap-3">
           <a href="/app/dashboard" class="flex items-center gap-3 text-neutral-900">
-            <img src={logo.src} alt="Greenie logo" class="h-10 w-10 rounded-full" loading="lazy" />
+            <img src={logo.src} alt={t("common.logoAlt")} class="h-10 w-10 rounded-full" loading="lazy" />
             <span class="text-lg font-semibold">Greenie</span>
           </a>
           {activeLabel ? <span class="hidden text-sm text-neutral-500 md:inline">/ {activeLabel}</span> : null}
@@ -48,13 +52,14 @@ const activeLabel =
           <AppTopNav items={resolvedItems} activePathname={activePathname} />
           {
             Astro.locals.user ? (
-              <LogoutButton client:load />
+              <LogoutButton client:load locale={locale} />
             ) : (
               <a href="/auth/login" class="text-sm font-medium text-neutral-700 underline-offset-4 hover:underline">
-                Zaloguj sie
+                {t("auth.logIn")}
               </a>
             )
           }
+          <LanguageSwitcher client:load locale={locale} />
         </div>
       </div>
     </header>
@@ -65,7 +70,13 @@ const activeLabel =
 
     <AppBottomNav items={resolvedItems} activePathname={activePathname} />
     <AppFooter />
-    <Toaster client:load richColors position="top-center" duration={5000} />
+    <Toaster
+      client:load
+      containerAriaLabel={t("common.notifications")}
+      richColors
+      position="top-center"
+      duration={5000}
+    />
   </body>
 </html>
 

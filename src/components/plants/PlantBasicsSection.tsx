@@ -2,6 +2,8 @@ import type { DifficultyLevel } from "../../types";
 import type { NewPlantFormErrors, NewPlantFormValues } from "../../lib/plants/new-plant-viewmodel";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useTranslation } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 interface PlantBasicsSectionProps {
   values: NewPlantFormValues;
@@ -10,13 +12,14 @@ interface PlantBasicsSectionProps {
   nameRequired?: boolean;
 }
 
-const difficultyOptions: { value: DifficultyLevel; label: string }[] = [
-  { value: "easy", label: "Latwy" },
-  { value: "medium", label: "Sredni" },
-  { value: "hard", label: "Trudny" },
+const difficultyOptions: { value: DifficultyLevel; labelKey: MessageKey }[] = [
+  { value: "easy", labelKey: "difficulty.easy" },
+  { value: "medium", labelKey: "difficulty.medium" },
+  { value: "hard", labelKey: "difficulty.hard" },
 ];
 
 export default function PlantBasicsSection({ values, errors, onChange, nameRequired = true }: PlantBasicsSectionProps) {
+  const { t } = useTranslation();
   const nameError = errors.fields?.name;
   const soilError = errors.fields?.soil;
   const potError = errors.fields?.pot;
@@ -26,13 +29,13 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-neutral-900">Podstawowe dane</h2>
-        <p className="text-sm text-neutral-600">Uzupelnij podstawowe informacje o roslinie.</p>
+        <h2 className="text-base font-semibold text-neutral-900">{t("form.basics.title")}</h2>
+        <p className="text-sm text-neutral-600">{t("form.basics.description")}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="plant-name">
-            Nazwa {nameRequired ? "*" : null}
+            {t("form.name")} {nameRequired ? "*" : null}
           </label>
           <Input
             id="plant-name"
@@ -52,7 +55,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="plant-difficulty">
-            Poziom trudnosci
+            {t("form.difficulty")}
           </label>
           <Select
             value={values.difficulty ?? ""}
@@ -64,12 +67,12 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
               aria-invalid={Boolean(difficultyError)}
               data-test-id="new-plant-difficulty-select"
             >
-              <SelectValue placeholder="Wybierz" />
+              <SelectValue placeholder={t("common.select")} />
             </SelectTrigger>
             <SelectContent>
               {difficultyOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -82,7 +85,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="plant-soil">
-            Gleba
+            {t("form.soil")}
           </label>
           <Input
             id="plant-soil"
@@ -90,7 +93,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
             value={values.soil ?? ""}
             onChange={(event) => onChange({ soil: event.target.value })}
             maxLength={200}
-            placeholder="np. ziemia uniwersalna"
+            placeholder={t("form.soilPlaceholder")}
             aria-invalid={Boolean(soilError)}
             aria-describedby={soilError ? "plant-soil-error" : undefined}
           />
@@ -102,7 +105,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="plant-pot">
-            Doniczka
+            {t("form.pot")}
           </label>
           <Input
             id="plant-pot"
@@ -110,7 +113,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
             value={values.pot ?? ""}
             onChange={(event) => onChange({ pot: event.target.value })}
             maxLength={200}
-            placeholder="np. ceramiczna, 18 cm"
+            placeholder={t("form.potPlaceholder")}
             aria-invalid={Boolean(potError)}
             aria-describedby={potError ? "plant-pot-error" : undefined}
           />
@@ -122,7 +125,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
         </div>
         <div>
           <label className="text-sm font-medium text-neutral-700" htmlFor="plant-position">
-            Stanowisko
+            {t("form.position")}
           </label>
           <Input
             id="plant-position"
@@ -130,7 +133,7 @@ export default function PlantBasicsSection({ values, errors, onChange, nameRequi
             value={values.position ?? ""}
             onChange={(event) => onChange({ position: event.target.value })}
             maxLength={50}
-            placeholder="np. polnocny parapet"
+            placeholder={t("form.positionPlaceholder")}
             aria-invalid={Boolean(positionError)}
             aria-describedby={positionError ? "plant-position-error" : undefined}
           />

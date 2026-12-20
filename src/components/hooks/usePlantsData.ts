@@ -8,6 +8,7 @@ import {
   type PlantsListViewModel,
 } from "../../lib/plants/plants-list-viewmodel";
 import type { PaginationVM } from "../../lib/dashboard/dashboard-viewmodel";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface PlantsListDataState {
   data: PlantsListViewModel | null;
@@ -42,6 +43,7 @@ const toPaginationVm = (
 };
 
 export const usePlantsData = (query: PlantsListQueryState) => {
+  const { t } = useTranslation();
   const [state, setState] = useState<PlantsListDataState>({
     data: null,
     error: null,
@@ -51,59 +53,62 @@ export const usePlantsData = (query: PlantsListQueryState) => {
   });
   const latestQueryRef = useRef(query);
 
-  const fetchPlants = useCallback(async (nextQuery: PlantsListQueryState, options?: { isRefresh?: boolean }) => {
-    latestQueryRef.current = nextQuery;
-    setState((prev) => ({
-      ...prev,
-      error: null,
-      authRequired: false,
-      isLoading: prev.data === null,
-      isRefreshing: options?.isRefresh ?? prev.data !== null,
-    }));
-
-    const result = await apiGet<PlantCardListItemDto[]>("/api/plants", nextQuery);
-
-    setState((prev) => {
-      if (latestQueryRef.current !== nextQuery) {
-        return prev;
-      }
-
-      if (result.error) {
-        const authRequired = result.error.httpStatus === 401;
-        return {
-          ...prev,
-          error: result.error,
-          authRequired,
-          isLoading: false,
-          isRefreshing: false,
-        };
-      }
-
-      if (!result.data) {
-        return {
-          ...prev,
-          error: {
-            code: "empty_response",
-            message: "Brak danych z serwera.",
-            httpStatus: result.httpStatus,
-          },
-          isLoading: false,
-          isRefreshing: false,
-        };
-      }
-
-      const pagination = toPaginationVm(result.response, result.data.length, nextQuery);
-
-      return {
+  const fetchPlants = useCallback(
+    async (nextQuery: PlantsListQueryState, options?: { isRefresh?: boolean }) => {
+      latestQueryRef.current = nextQuery;
+      setState((prev) => ({
         ...prev,
-        data: buildPlantsListViewModel(result.data, pagination, nextQuery),
         error: null,
         authRequired: false,
-        isLoading: false,
-        isRefreshing: false,
-      };
-    });
-  }, []);
+        isLoading: prev.data === null,
+        isRefreshing: options?.isRefresh ?? prev.data !== null,
+      }));
+
+      const result = await apiGet<PlantCardListItemDto[]>("/api/plants", nextQuery);
+
+      setState((prev) => {
+        if (latestQueryRef.current !== nextQuery) {
+          return prev;
+        }
+
+        if (result.error) {
+          const authRequired = result.error.httpStatus === 401;
+          return {
+            ...prev,
+            error: result.error,
+            authRequired,
+            isLoading: false,
+            isRefreshing: false,
+          };
+        }
+
+        if (!result.data) {
+          return {
+            ...prev,
+            error: {
+              code: "empty_response",
+              message: t("data.empty"),
+              httpStatus: result.httpStatus,
+            },
+            isLoading: false,
+            isRefreshing: false,
+          };
+        }
+
+        const pagination = toPaginationVm(result.response, result.data.length, nextQuery);
+
+        return {
+          ...prev,
+          data: buildPlantsListViewModel(result.data, pagination, nextQuery),
+          error: null,
+          authRequired: false,
+          isLoading: false,
+          isRefreshing: false,
+        };
+      });
+    },
+    [t]
+  );
 
   useEffect(() => {
     fetchPlants(query, { isRefresh: true });

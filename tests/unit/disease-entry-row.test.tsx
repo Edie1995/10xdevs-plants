@@ -28,7 +28,7 @@ describe("DiseaseEntryRow", () => {
     const onRemove = vi.fn();
     render(<DiseaseEntryRow index={1} value={baseValue} onChange={vi.fn()} onRemove={onRemove} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Usun" }));
+    fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 

@@ -16,7 +16,7 @@ describe("DashboardStats", () => {
 
     expect(screen.getByText("Wszystkie")).toBeInTheDocument();
     expect(screen.getByText("Pilne")).toBeInTheDocument();
-    expect(screen.getByText("Na dzis")).toBeInTheDocument();
+    expect(screen.getByText("Na dziś")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();

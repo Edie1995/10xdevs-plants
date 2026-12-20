@@ -4,6 +4,7 @@ import Pagination from "../common/Pagination";
 import PlantCard from "../plants/PlantCard";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import DashboardToolbar from "./DashboardToolbar";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface EmptyStateConfig {
   title: string;
@@ -42,6 +43,7 @@ export default function AllPlantsSection({
   onQueryChange,
   onCareActionCompleted,
 }: AllPlantsSectionProps) {
+  const { t } = useTranslation();
   const handlePatch = (patch: Partial<DashboardQueryState>) => {
     const resetPage = "search" in patch || "sort" in patch || "direction" in patch || "limit" in patch;
     onQueryChange({
@@ -57,7 +59,7 @@ export default function AllPlantsSection({
     <section className="mt-10">
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg text-emerald-800">Wszystkie moje rosliny</CardTitle>
+          <CardTitle className="text-lg text-emerald-800">{t("dashboard.allPlants")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <DashboardToolbar

@@ -1,4 +1,5 @@
 import type { PlantTabKey } from "../../types";
+import { useTranslation } from "@/lib/i18n/react";
 
 export interface PlantTabsProps {
   activeTab: PlantTabKey;
@@ -21,9 +22,11 @@ const TabButton = ({ isActive, label, onClick }: { isActive: boolean; label: str
 );
 
 export default function PlantTabs({ activeTab, onTabChange, tabs }: PlantTabsProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="mt-6">
-      <div role="tablist" aria-label="Zakladki szczegolow rosliny" className="flex flex-wrap gap-3">
+      <div role="tablist" aria-label={t("plant.tabs.label")} className="flex flex-wrap gap-3">
         {tabs.map((tab) => (
           <TabButton
             key={tab.key}

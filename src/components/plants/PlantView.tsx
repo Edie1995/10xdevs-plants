@@ -13,6 +13,7 @@ import { usePlantSchedulesCache } from "../hooks/usePlantSchedulesCache";
 import type { PlantTabKey } from "../../types";
 import { mapPlantDetailToHeader } from "../../lib/plants/plant-viewmodel";
 import type { ApiErrorViewModel } from "../../lib/api/api-client";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 export interface PlantViewProps {
   plantId: string;
@@ -22,7 +23,8 @@ export interface PlantViewProps {
   returnTo?: string | null;
 }
 
-export default function PlantView({ plantId, initialUrl, initialTab, initialEditMode, returnTo }: PlantViewProps) {
+function PlantView({ plantId, initialUrl, initialTab, initialEditMode, returnTo }: PlantViewProps) {
+  const { t } = useTranslation();
   const { tab, setTab } = usePlantTabState(initialTab ?? "basic");
   const { data, error, isLoading, authRequired, notFound, refetch } = usePlantDetailData(plantId);
   const { getState, getOrLoad, setState } = usePlantSchedulesCache();
@@ -50,12 +52,12 @@ export default function PlantView({ plantId, initialUrl, initialTab, initialEdit
 
   const tabs = useMemo(
     () => [
-      { key: "basic" as const, label: "Podstawowe" },
-      { key: "schedule" as const, label: "Harmonogram" },
-      { key: "diseases" as const, label: "Choroby" },
-      { key: "history" as const, label: "Historia" },
+      { key: "basic" as const, label: t("plant.tabs.basic") },
+      { key: "schedule" as const, label: t("plant.tabs.schedule") },
+      { key: "diseases" as const, label: t("plant.tabs.diseases") },
+      { key: "history" as const, label: t("plant.tabs.history") },
     ],
-    []
+    [t]
   );
 
   const headerVm = useMemo(() => (data ? mapPlantDetailToHeader(data) : null), [data]);
@@ -93,13 +95,13 @@ export default function PlantView({ plantId, initialUrl, initialTab, initialEdit
       }
 
       if (error.httpStatus === 404 || error.code === "plant_not_found") {
-        toast.error("Nie znaleziono rosliny. Odswiezam dane.");
+        toast.error(t("plant.notFoundRefreshing"));
         refetch();
         return;
       }
 
       if (error.httpStatus && error.httpStatus >= 500) {
-        toast.error("Cos poszlo nie tak. Sprobuj ponownie.");
+        toast.error(t("common.somethingWrongRetry"));
       }
 
       if (error.code === "schedule_missing" || error.code === "schedule_incomplete") {
@@ -118,16 +120,16 @@ export default function PlantView({ plantId, initialUrl, initialTab, initialEdit
         });
       }
     },
-    [initialUrl, plantId, refetch, scheduleState, setState]
+    [initialUrl, plantId, refetch, scheduleState, setState, t]
   );
 
   if (notFound) {
     return (
       <main className="mx-auto w-full max-w-5xl px-6 py-8">
         <EmptyState
-          title="Nie znaleziono rosliny."
-          description="Nie mamy dostepu do tych danych lub roslina nie istnieje."
-          primaryAction={{ label: "Wroc do listy", href: "/app/plants" }}
+          title={t("plant.notFound")}
+          description={t("plant.notFoundDescription")}
+          primaryAction={{ label: t("plant.backToList"), href: "/app/plants" }}
         />
       </main>
     );
@@ -137,14 +139,14 @@ export default function PlantView({ plantId, initialUrl, initialTab, initialEdit
     return (
       <main className="mx-auto w-full max-w-5xl px-6 py-8">
         <section className="rounded-xl border border-red-200 bg-red-50 p-6">
-          <h2 className="text-base font-semibold text-red-800">Cos poszlo nie tak.</h2>
-          <p className="mt-2 text-sm text-red-700">Nie udalo sie pobrac danych. Sprobuj ponownie.</p>
+          <h2 className="text-base font-semibold text-red-800">{t("common.somethingWrong")}</h2>
+          <p className="mt-2 text-sm text-red-700">{t("data.fetchFailed")}</p>
           <button
             type="button"
             className="mt-4 rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white"
             onClick={refetch}
           >
-            Sprobuj ponownie
+            {t("common.retry")}
           </button>
         </section>
       </main>
@@ -213,3 +215,5 @@ export default function PlantView({ plantId, initialUrl, initialTab, initialEdit
     </main>
   );
 }
+
+export default withI18n(PlantView);

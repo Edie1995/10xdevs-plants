@@ -1,4 +1,5 @@
 import { Button } from "../ui/button";
+import { useTranslation } from "@/lib/i18n/react";
 
 interface PaginationProps {
   page: number;
@@ -7,6 +8,8 @@ interface PaginationProps {
 }
 
 export default function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
+  const { t } = useTranslation();
+
   if (totalPages <= 1) {
     return null;
   }
@@ -26,13 +29,11 @@ export default function Pagination({ page, totalPages, onPageChange }: Paginatio
   return (
     <div className="mt-6 flex items-center justify-between gap-4">
       <Button type="button" variant="outline" onClick={handlePrev} disabled={page <= 1}>
-        Poprzednia
+        {t("common.previous")}
       </Button>
-      <span className="text-sm text-neutral-600">
-        Strona {page} z {totalPages}
-      </span>
+      <span className="text-sm text-neutral-600">{t("common.pageOf", { page, total: totalPages })}</span>
       <Button type="button" variant="outline" onClick={handleNext} disabled={page >= totalPages}>
-        Nastepna
+        {t("common.next")}
       </Button>
     </div>
   );

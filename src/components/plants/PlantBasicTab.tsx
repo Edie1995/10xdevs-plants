@@ -19,6 +19,8 @@ import { Button } from "../ui/button";
 import FormActions from "./FormActions";
 import PlantBasicsSection from "./PlantBasicsSection";
 import PlantInstructionsSection from "./PlantInstructionsSection";
+import { useTranslation } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 export interface PlantBasicTabProps {
   plantId: string;
@@ -29,10 +31,10 @@ export interface PlantBasicTabProps {
   onApiError: (error: ApiErrorViewModel) => void;
 }
 
-const difficultyLabels: Record<NonNullable<PlantCardDetailDto["difficulty"]>, string> = {
-  easy: "Latwy",
-  medium: "Sredni",
-  hard: "Trudny",
+const difficultyLabelKeys: Record<NonNullable<PlantCardDetailDto["difficulty"]>, MessageKey> = {
+  easy: "difficulty.easy",
+  medium: "difficulty.medium",
+  hard: "difficulty.hard",
 };
 
 const getDisplayValue = (value: string | null | undefined) => (value && value.trim().length > 0 ? value : "—");
@@ -70,6 +72,7 @@ export default function PlantBasicTab({
   onSaved,
   onApiError,
 }: PlantBasicTabProps) {
+  const { t } = useTranslation();
   const { draft, setPatch, setDirty } = usePlantBasicDraft(plantDetail);
   const [errors, setErrors] = useState<PlantBasicErrorsVM | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -191,7 +194,7 @@ export default function PlantBasicTab({
       return;
     }
 
-    const validation = validatePlantBasicDraft(draft);
+    const validation = validatePlantBasicDraft(draft, t);
     if (validation) {
       setErrors(validation);
       if (validation.form) {
@@ -214,7 +217,7 @@ export default function PlantBasicTab({
         return;
       }
 
-      toast.error("Nie udalo sie zapisac zmian.");
+      toast.error(t("plant.saveChangesFailed"));
       onApiError(response.error);
       return;
     }
@@ -223,13 +226,13 @@ export default function PlantBasicTab({
     setDirty(false);
     onEditModeChange(false);
     onSaved();
-    toast.success("Zapisano zmiany.");
+    toast.success(t("plant.changesSaved"));
   };
 
   if (!draft) {
     return (
       <section className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-600">
-        Ladowanie danych...
+        {t("data.loading")}
       </section>
     );
   }
@@ -239,60 +242,60 @@ export default function PlantBasicTab({
       <section className="rounded-xl border border-neutral-200 bg-white p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-900">Podstawowe informacje</h2>
-            <p className="text-sm text-neutral-600">Podglad najwazniejszych danych rosliny.</p>
+            <h2 className="text-lg font-semibold text-neutral-900">{t("plant.basic.title")}</h2>
+            <p className="text-sm text-neutral-600">{t("plant.basic.description")}</p>
           </div>
           <Button type="button" variant="outline" onClick={() => onEditModeChange(true)}>
-            Edytuj
+            {t("common.edit")}
           </Button>
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Nazwa</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.name")}</p>
             <p className="text-sm text-neutral-900">{getDisplayValue(plantDetail.name)}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Poziom trudnosci</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.difficulty")}</p>
             <p className="text-sm text-neutral-900">
-              {plantDetail.difficulty ? difficultyLabels[plantDetail.difficulty] : "—"}
+              {plantDetail.difficulty ? t(difficultyLabelKeys[plantDetail.difficulty]) : "—"}
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Gleba</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.soil")}</p>
             <p className="text-sm text-neutral-900">{getDisplayValue(plantDetail.soil)}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Doniczka</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.pot")}</p>
             <p className="text-sm text-neutral-900">{getDisplayValue(plantDetail.pot)}</p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Stanowisko</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.position")}</p>
             <p className="text-sm text-neutral-900">{getDisplayValue(plantDetail.position)}</p>
           </div>
         </div>
 
         <div className="mt-6 space-y-4">
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Podlewanie</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("care.watering")}</p>
             <p className="whitespace-pre-wrap text-sm text-neutral-900">
               {getDisplayValue(plantDetail.watering_instructions)}
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Przesadzanie</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.repotting")}</p>
             <p className="whitespace-pre-wrap text-sm text-neutral-900">
               {getDisplayValue(plantDetail.repotting_instructions)}
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Rozmnazanie</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.propagation")}</p>
             <p className="whitespace-pre-wrap text-sm text-neutral-900">
               {getDisplayValue(plantDetail.propagation_instructions)}
             </p>
           </div>
           <div>
-            <p className="text-xs uppercase tracking-wide text-neutral-500">Notatki</p>
+            <p className="text-xs uppercase tracking-wide text-neutral-500">{t("form.notes")}</p>
             <p className="whitespace-pre-wrap text-sm text-neutral-900">{getDisplayValue(plantDetail.notes)}</p>
           </div>
         </div>

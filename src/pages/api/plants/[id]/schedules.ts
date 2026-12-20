@@ -9,6 +9,9 @@ import {
   updatePlantSchedules,
 } from "../../../../lib/services/plant-card.service.ts";
 import type { ApiResponseDto, SeasonalScheduleDto, UpdateSchedulesCommand } from "../../../../types.ts";
+import { getTranslator, type Translator } from "../../../../lib/i18n/index.ts";
+import { translateServiceError } from "../../../../lib/i18n/service-errors.ts";
+import { createZodErrorMap } from "../../../../lib/i18n/zod.ts";
 
 export const prerender = false;
 
@@ -54,7 +57,7 @@ interface SupabaseErrorMapping {
   details?: Json;
 }
 
-const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
+const mapSupabaseError = (error: unknown, t: Translator): SupabaseErrorMapping => {
   const supabaseError = error as {
     code?: string;
     message?: string;
@@ -66,7 +69,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 409,
       code: "duplicate_season",
-      message: "Schedule seasons must be unique.",
+      message: t("api.duplicateSeason"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -75,7 +78,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 401,
       code: "unauthorized",
-      message: "Authentication required.",
+      message: t("api.authRequired"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -84,7 +87,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 403,
       code: "forbidden",
-      message: "You do not have access to this resource.",
+      message: t("api.forbidden"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -93,7 +96,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 400,
       code: "bad_request",
-      message: supabaseError?.message ?? "Invalid request.",
+      message: t("api.invalidRequest"),
       details: { db_code: supabaseError?.code, hint: supabaseError?.hint },
     };
   }
@@ -101,7 +104,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
   return {
     status: 500,
     code: "server_error",
-    message: "Unexpected server error.",
+    message: t("api.serverError"),
     details: { db_code: supabaseError?.code },
   };
 };
@@ -111,15 +114,16 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
  * Returns seasonal schedules for a plant (ordered by season).
  */
 export const GET: APIRoute = async ({ params, request, locals }) => {
-  const parsedParams = paramsSchema.safeParse(params);
+  const t = getTranslator(locals.locale);
+  const parsedParams = paramsSchema.safeParse(params, { errorMap: createZodErrorMap(t) });
 
   if (!parsedParams.success) {
-    return errorResponse(400, "validation_error", "Invalid path parameters.", parsedParams.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidPathParams"), parsedParams.error.flatten() as Json);
   }
 
   const userId = locals.user?.id;
   if (!userId) {
-    return errorResponse(401, "unauthorized", "Authentication required.");
+    return errorResponse(401, "unauthorized", t("api.authRequired"));
   }
 
   const requestId = request.headers.get("x-request-id") ?? undefined;
@@ -135,11 +139,11 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
     return jsonResponse(200, payload);
   } catch (error) {
     if (error instanceof ResourceNotFoundError) {
-      return errorResponse(404, "not_found", "Plant not found.");
+      return errorResponse(404, "not_found", t("api.plantNotFound"));
     }
 
     if (error instanceof ScheduleIntegrityError) {
-      return errorResponse(500, "schedule_incomplete", error.message, error.details as Json);
+      return errorResponse(500, "schedule_incomplete", translateServiceError(t, error), error.details as Json);
     }
 
     // eslint-disable-next-line no-console
@@ -151,14 +155,14 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
       error,
     });
 
-    const mapped = mapSupabaseError(error);
+    const mapped = mapSupabaseError(error, t);
 
     if (mapped.status === 403) {
-      return errorResponse(404, "not_found", "Plant not found.");
+      return errorResponse(404, "not_found", t("api.plantNotFound"));
     }
 
     if (mapped.status === 401) {
-      return errorResponse(401, "unauthorized", "Authentication required.");
+      return errorResponse(401, "unauthorized", t("api.authRequired"));
     }
 
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);
@@ -172,10 +176,11 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
  * Error codes: 400 (validation), 401 (unauthorized), 404 (not found), 500 (server).
  */
 export const PUT: APIRoute = async ({ params, request, locals }) => {
-  const parsedParams = paramsSchema.safeParse(params);
+  const t = getTranslator(locals.locale);
+  const parsedParams = paramsSchema.safeParse(params, { errorMap: createZodErrorMap(t) });
 
   if (!parsedParams.success) {
-    return errorResponse(400, "validation_error", "Invalid path parameters.", parsedParams.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidPathParams"), parsedParams.error.flatten() as Json);
   }
 
   let rawBody: unknown;
@@ -183,15 +188,15 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   try {
     rawBody = await request.json();
   } catch (error) {
-    return errorResponse(400, "invalid_json", "Request body must be valid JSON.", {
+    return errorResponse(400, "invalid_json", t("api.invalidJson"), {
       message: error instanceof Error ? error.message : "Failed to parse JSON body.",
     });
   }
 
-  const parsedBody = bodySchema.safeParse(rawBody);
+  const parsedBody = bodySchema.safeParse(rawBody, { errorMap: createZodErrorMap(t) });
 
   if (!parsedBody.success) {
-    return errorResponse(400, "validation_error", "Invalid request body.", parsedBody.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidBody"), parsedBody.error.flatten() as Json);
   }
 
   const command: UpdateSchedulesCommand = parsedBody.data;
@@ -199,7 +204,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
   const uniqueSeasons = new Set(seasons);
 
   if (uniqueSeasons.size !== seasons.length) {
-    return errorResponse(409, "duplicate_season", "Schedule seasons must be unique.", {
+    return errorResponse(409, "duplicate_season", t("api.duplicateSeason"), {
       fieldErrors: {
         schedules: ["Provide at most one entry per season."],
       },
@@ -208,7 +213,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 
   const userId = locals.user?.id;
   if (!userId) {
-    return errorResponse(401, "unauthorized", "Authentication required.");
+    return errorResponse(401, "unauthorized", t("api.authRequired"));
   }
 
   const requestId = request.headers.get("x-request-id") ?? undefined;
@@ -222,7 +227,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
     });
   } catch (error) {
     if (error instanceof ResourceNotFoundError) {
-      return errorResponse(404, "not_found", "Plant not found.");
+      return errorResponse(404, "not_found", t("api.plantNotFound"));
     }
 
     // eslint-disable-next-line no-console
@@ -234,14 +239,14 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
       error,
     });
 
-    const mapped = mapSupabaseError(error);
+    const mapped = mapSupabaseError(error, t);
 
     if (mapped.status === 403) {
-      return errorResponse(404, "not_found", "Plant not found.");
+      return errorResponse(404, "not_found", t("api.plantNotFound"));
     }
 
     if (mapped.status === 401) {
-      return errorResponse(401, "unauthorized", "Authentication required.");
+      return errorResponse(401, "unauthorized", t("api.authRequired"));
     }
 
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);

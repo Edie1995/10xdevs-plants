@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import type { Json } from "../../../db/database.types.ts";
 import type { ApiResponseDto } from "../../../types.ts";
+import { getTranslator } from "../../../lib/i18n/index.ts";
+import { createZodErrorMap } from "../../../lib/i18n/zod.ts";
 
 export const prerender = false;
 
@@ -30,17 +32,18 @@ const errorResponse = (status: number, code: string, message: string, details?: 
   });
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
+  const t = getTranslator(locals.locale);
   let payload: unknown;
 
   try {
     payload = await request.json();
   } catch {
-    return errorResponse(400, "invalid_json", "Invalid JSON payload.");
+    return errorResponse(400, "invalid_json", t("api.invalidJson"));
   }
 
-  const parsed = forgotPasswordSchema.safeParse(payload);
+  const parsed = forgotPasswordSchema.safeParse(payload, { errorMap: createZodErrorMap(t) });
   if (!parsed.success) {
-    return errorResponse(400, "validation_error", "Popraw bledy w formularzu.", parsed.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("validation.formErrors"), parsed.error.flatten() as Json);
   }
 
   const { email } = parsed.data;
@@ -58,6 +61,6 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
     success: true,
     data: null,
     error: null,
-    message: "Jesli konto istnieje, wyslalismy instrukcje resetu hasla.",
+    message: t("auth.forgot.sent"),
   });
 };

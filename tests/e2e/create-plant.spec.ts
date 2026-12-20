@@ -54,7 +54,7 @@ test("user can create plant with schedule and diseases", async ({ page }) => {
   await newPlantPage.fillDisease(0, {
     name: "Maczniak",
     symptoms: "Bialy nalot na lisciach",
-    advice: "Usun porazone liscie i zmniejsz wilgotnosc",
+    advice: "Usuń porazone liscie i zmniejsz wilgotnosc",
   });
 
   await newPlantPage.save();
@@ -63,7 +63,7 @@ test("user can create plant with schedule and diseases", async ({ page }) => {
   await expect(page).toHaveURL(/\/app\/plants\/[^/]+\?tab=basic/);
   await expect(page.getByRole("heading", { name: plantName })).toBeVisible();
 
-  await page.getByRole("link", { name: "Wroc do listy" }).click();
+  await page.getByRole("link", { name: "Wróć do listy" }).click();
   await expect(page).toHaveURL(/\/app\/plants/);
   await expect(page.locator('[data-slot="card-title"]', { hasText: plantName })).toBeVisible();
 });

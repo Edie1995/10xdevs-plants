@@ -12,6 +12,7 @@ import {
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { cn } from "../../lib/utils";
+import { useTranslation } from "@/lib/i18n/react";
 
 export interface PlantDiseasesTabProps {
   plantId: string;
@@ -29,6 +30,7 @@ const emptyDraft: DiseaseDraftVM = {
 };
 
 export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError }: PlantDiseasesTabProps) {
+  const { t } = useTranslation();
   const { items, hasItems, add, startEdit, cancelEdit, updateDraft, save, requestDelete, toggleOpen } = useDiseasesCrud(
     plantId,
     initialDiseases,
@@ -39,10 +41,10 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAdd = async () => {
-    const validation = validateDiseaseDraft(addDraft);
+    const validation = validateDiseaseDraft(addDraft, t);
     if (validation) {
       setAddErrors(validation);
-      toast.error("Popraw bledy w formularzu.");
+      toast.error(t("validation.formErrors"));
       return;
     }
 
@@ -59,13 +61,13 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
     }
 
     if (result.error) {
-      toast.error("Nie udalo sie dodac choroby.");
+      toast.error(t("diseases.addFailed"));
       return;
     }
 
     setAddDraft(emptyDraft);
     setAddErrors(null);
-    toast.success("Dodano chorobe.");
+    toast.success(t("diseases.added"));
   };
 
   const renderFieldError = (error?: string, id?: string) =>
@@ -78,12 +80,12 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
   return (
     <section className="space-y-6 rounded-xl border border-neutral-200 bg-white p-6">
       <div>
-        <h2 className="text-lg font-semibold text-neutral-900">Choroby</h2>
-        <p className="text-sm text-neutral-600">Dodaj choroby i zalecenia zwiazane z pielegnacja.</p>
+        <h2 className="text-lg font-semibold text-neutral-900">{t("plant.tabs.diseases")}</h2>
+        <p className="text-sm text-neutral-600">{t("diseases.description")}</p>
       </div>
 
       <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-        <div className="text-sm font-medium text-neutral-700">Dodaj chorobe</div>
+        <div className="text-sm font-medium text-neutral-700">{t("diseases.add")}</div>
         {addErrors?.form ? (
           <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
             {addErrors.form}
@@ -91,7 +93,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
         ) : null}
         <div>
           <label className="text-xs font-medium text-neutral-600" htmlFor="disease-add-name">
-            Nazwa choroby *
+            {t("diseases.name")} *
           </label>
           <Input
             id="disease-add-name"
@@ -105,7 +107,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
         </div>
         <div>
           <label className="text-xs font-medium text-neutral-600" htmlFor="disease-add-symptoms">
-            Objawy
+            {t("diseases.symptoms")}
           </label>
           <textarea
             id="disease-add-symptoms"
@@ -120,7 +122,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
         </div>
         <div>
           <label className="text-xs font-medium text-neutral-600" htmlFor="disease-add-advice">
-            Zalecenia
+            {t("diseases.advice")}
           </label>
           <textarea
             id="disease-add-advice"
@@ -134,13 +136,13 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
           {renderFieldError(addErrors?.fields?.advice, "disease-add-advice-error")}
         </div>
         <Button type="button" onClick={handleAdd} disabled={isAdding}>
-          {isAdding ? "Dodawanie..." : "Dodaj chorobe"}
+          {isAdding ? t("diseases.adding") : t("diseases.add")}
         </Button>
       </div>
 
       {!hasItems ? (
         <div className="rounded-lg border border-dashed border-neutral-200 p-4 text-sm text-neutral-500">
-          Brak chorob. Dodaj pierwsza pozycje, aby uzupelnic dane.
+          {t("diseases.empty")}
         </div>
       ) : null}
 
@@ -158,34 +160,36 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
             >
               <summary className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium text-neutral-800">
                 <span>{item.data.name}</span>
-                <span className="text-xs text-neutral-500">{item.mode === "edit" ? "Edycja" : "Podglad"}</span>
+                <span className="text-xs text-neutral-500">
+                  {item.mode === "edit" ? t("diseases.modeEdit") : t("diseases.modeRead")}
+                </span>
               </summary>
 
               <div className="mt-4 space-y-3">
                 {item.mode === "read" ? (
                   <>
                     <div>
-                      <p className="text-xs uppercase tracking-wide text-neutral-500">Objawy</p>
+                      <p className="text-xs uppercase tracking-wide text-neutral-500">{t("diseases.symptoms")}</p>
                       <p className="whitespace-pre-wrap text-sm text-neutral-900">
                         {item.data.symptoms?.trim() ? item.data.symptoms : "—"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs uppercase tracking-wide text-neutral-500">Zalecenia</p>
+                      <p className="text-xs uppercase tracking-wide text-neutral-500">{t("diseases.advice")}</p>
                       <p className="whitespace-pre-wrap text-sm text-neutral-900">
                         {item.data.advice?.trim() ? item.data.advice : "—"}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       <Button type="button" variant="outline" onClick={() => startEdit(item.id)}>
-                        Edytuj
+                        {t("common.edit")}
                       </Button>
                       <Button
                         type="button"
                         variant={isDeleteArmed ? "destructive" : "outline"}
                         onClick={() => requestDelete(item.id)}
                       >
-                        {isDeleteArmed ? "Potwierdz usuniecie" : "Usun"}
+                        {isDeleteArmed ? t("diseases.confirmDelete") : t("common.delete")}
                       </Button>
                     </div>
                   </>
@@ -201,7 +205,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
                     ) : null}
                     <div>
                       <label className="text-xs font-medium text-neutral-600" htmlFor={`disease-name-${item.id}`}>
-                        Nazwa choroby *
+                        {t("diseases.name")} *
                       </label>
                       <Input
                         id={`disease-name-${item.id}`}
@@ -215,7 +219,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
                     </div>
                     <div>
                       <label className="text-xs font-medium text-neutral-600" htmlFor={`disease-symptoms-${item.id}`}>
-                        Objawy
+                        {t("diseases.symptoms")}
                       </label>
                       <textarea
                         id={`disease-symptoms-${item.id}`}
@@ -232,7 +236,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
                     </div>
                     <div>
                       <label className="text-xs font-medium text-neutral-600" htmlFor={`disease-advice-${item.id}`}>
-                        Zalecenia
+                        {t("diseases.advice")}
                       </label>
                       <textarea
                         id={`disease-advice-${item.id}`}
@@ -251,18 +255,18 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
                         onClick={async () => {
                           const result = await save(item.id);
                           if (result.validation) {
-                            toast.error("Popraw bledy w formularzu.");
+                            toast.error(t("validation.formErrors"));
                             return;
                           }
                           if (result.error) {
-                            toast.error("Nie udalo sie zapisac zmian.");
+                            toast.error(t("plant.saveChangesFailed"));
                           } else {
-                            toast.success("Zapisano chorobe.");
+                            toast.success(t("diseases.saved"));
                           }
                         }}
                         disabled={item.isSaving}
                       >
-                        {item.isSaving ? "Zapisywanie..." : "Zapisz"}
+                        {item.isSaving ? t("common.saving") : t("common.save")}
                       </Button>
                       <Button
                         type="button"
@@ -270,7 +274,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
                         onClick={() => cancelEdit(item.id)}
                         disabled={item.isSaving}
                       >
-                        Anuluj
+                        {t("common.cancel")}
                       </Button>
                       <Button
                         type="button"
@@ -278,7 +282,7 @@ export default function PlantDiseasesTab({ plantId, initialDiseases, onApiError 
                         onClick={() => requestDelete(item.id)}
                         disabled={item.isSaving}
                       >
-                        {isDeleteArmed ? "Potwierdz usuniecie" : "Usun"}
+                        {isDeleteArmed ? t("diseases.confirmDelete") : t("common.delete")}
                       </Button>
                     </div>
                   </>

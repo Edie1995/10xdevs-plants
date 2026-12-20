@@ -7,6 +7,7 @@ import { useCreatePlant } from "../hooks/useCreatePlant";
 import NewPlantForm from "./NewPlantForm";
 import NewPlantHeader from "./NewPlantHeader";
 import { toast } from "sonner";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 interface NewPlantViewProps {
   initialUrl: string;
@@ -23,7 +24,8 @@ const createDefaultSchedules = (): SeasonalScheduleCommand[] =>
     fertilizing_interval: 0,
   }));
 
-export default function NewPlantView({ initialUrl }: NewPlantViewProps) {
+function NewPlantView({ initialUrl }: NewPlantViewProps) {
+  const { t } = useTranslation();
   const [values, setValues] = useState<NewPlantFormValues>({ name: "" });
   const [errors, setErrors] = useState<NewPlantFormErrors>(EMPTY_ERRORS);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
@@ -121,27 +123,27 @@ export default function NewPlantView({ initialUrl }: NewPlantViewProps) {
 
     if (result.error) {
       if (result.error.httpStatus === 403) {
-        toast.error("Brak dostepu do zasobu.");
+        toast.error(t("newPlant.forbidden"));
         return;
       }
 
       if (result.error.httpStatus === 409 || result.error.code === "duplicate_season") {
-        setScheduleError("Harmonogram zawiera powtorzone sezony.");
-        toast.error("Harmonogram zawiera powtorzone sezony.");
+        setScheduleError(t("newPlant.duplicateSeasons"));
+        toast.error(t("newPlant.duplicateSeasons"));
         return;
       }
 
       if (result.error.httpStatus && result.error.httpStatus >= 500) {
-        toast.error("Nie udalo sie zapisac rosliny.");
+        toast.error(t("newPlant.saveFailed"));
         return;
       }
 
-      toast.error(result.error.message || "Nie udalo sie zapisac rosliny.");
+      toast.error(result.error.message || t("newPlant.saveFailed"));
       return;
     }
 
     if (result.data) {
-      toast.success("Roslina zostala zapisana.");
+      toast.success(t("newPlant.saved"));
       window.location.href = `/app/plants/${result.data.id}?tab=basic`;
     }
   };
@@ -171,3 +173,5 @@ export default function NewPlantView({ initialUrl }: NewPlantViewProps) {
     </main>
   );
 }
+
+export default withI18n(NewPlantView);

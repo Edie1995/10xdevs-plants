@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { useMemo } from "react";
 
 import { Button } from "../ui/button";
+import { useTranslation } from "@/lib/i18n/react";
 
 export interface PlantBackLinkProps {
   returnTo?: string | null;
@@ -41,13 +42,14 @@ const resolveSafeHref = (returnTo?: string | null, fallbackHref = "/app/plants")
 };
 
 export default function PlantBackLink({ returnTo, fallbackHref = "/app/plants" }: PlantBackLinkProps) {
+  const { t } = useTranslation();
   const href = useMemo(() => resolveSafeHref(returnTo, fallbackHref), [fallbackHref, returnTo]);
 
   return (
     <Button variant="link" asChild className="px-0 text-neutral-600 hover:text-neutral-900">
       <a href={href}>
         <ArrowLeft className="h-4 w-4" />
-        Wroc do listy
+        {t("plant.backToList")}
       </a>
     </Button>
   );

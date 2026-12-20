@@ -5,6 +5,8 @@ import type { PlantsListQueryState } from "../../lib/plants/plants-list-viewmode
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { useTranslation } from "@/lib/i18n/react";
+import type { MessageKey } from "@/lib/i18n";
 
 interface PlantsToolbarProps {
   query: PlantsListQueryState;
@@ -13,18 +15,19 @@ interface PlantsToolbarProps {
   onClear: () => void;
 }
 
-const SORT_OPTIONS: { value: PlantsListQueryState["sort"]; label: string }[] = [
-  { value: "priority", label: "Priorytet" },
-  { value: "name", label: "Nazwa" },
-  { value: "created", label: "Utworzenia" },
+const SORT_OPTIONS: { value: PlantsListQueryState["sort"]; labelKey: MessageKey }[] = [
+  { value: "priority", labelKey: "sort.priority" },
+  { value: "name", labelKey: "sort.name" },
+  { value: "created", labelKey: "sort.created" },
 ];
 
-const DIRECTION_OPTIONS: { value: PlantsListQueryState["direction"]; label: string }[] = [
-  { value: "asc", label: "Rosnaco" },
-  { value: "desc", label: "Malejaco" },
+const DIRECTION_OPTIONS: { value: PlantsListQueryState["direction"]; labelKey: MessageKey }[] = [
+  { value: "asc", labelKey: "sort.asc" },
+  { value: "desc", labelKey: "sort.desc" },
 ];
 
 export default function PlantsToolbar({ query, onChange, onSubmit, onClear }: PlantsToolbarProps) {
+  const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState(query.search ?? "");
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +39,7 @@ export default function PlantsToolbar({ query, onChange, onSubmit, onClear }: Pl
     event.preventDefault();
     const trimmed = searchValue.trim();
     if (trimmed.length > 50) {
-      setError("Maksymalnie 50 znakow.");
+      setError(t("validation.maxLength", { max: 50 }));
       return;
     }
 
@@ -57,7 +60,7 @@ export default function PlantsToolbar({ query, onChange, onSubmit, onClear }: Pl
     >
       <div className="flex-1">
         <label className="text-xs uppercase tracking-wide text-neutral-500" htmlFor="search">
-          Szukaj
+          {t("search.label")}
         </label>
         <div className="mt-1 flex gap-2">
           <Input
@@ -66,12 +69,12 @@ export default function PlantsToolbar({ query, onChange, onSubmit, onClear }: Pl
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value)}
             maxLength={50}
-            placeholder="Wpisz nazwe rosliny"
+            placeholder={t("search.placeholder")}
             aria-describedby={error ? "search-error" : undefined}
           />
-          <Button type="submit">Szukaj</Button>
+          <Button type="submit">{t("search.label")}</Button>
           <Button type="button" variant="outline" onClick={handleClear}>
-            Wyczysc
+            {t("search.clear")}
           </Button>
         </div>
         {error ? (
@@ -82,34 +85,34 @@ export default function PlantsToolbar({ query, onChange, onSubmit, onClear }: Pl
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <label className="text-xs uppercase tracking-wide text-neutral-500" htmlFor="sort">
-          Sortowanie
+          {t("search.sort")}
         </label>
         <Select value={query.sort} onValueChange={(value) => onChange({ sort: value as PlantsListQueryState["sort"] })}>
           <SelectTrigger id="sort" className="w-[160px]">
-            <SelectValue placeholder="Wybierz" />
+            <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
             {SORT_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {t(option.labelKey)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <label className="text-xs uppercase tracking-wide text-neutral-500" htmlFor="direction">
-          Kierunek
+          {t("search.direction")}
         </label>
         <Select
           value={query.direction}
           onValueChange={(value) => onChange({ direction: value as PlantsListQueryState["direction"] })}
         >
           <SelectTrigger id="direction" className="w-[160px]">
-            <SelectValue placeholder="Wybierz" />
+            <SelectValue placeholder={t("common.select")} />
           </SelectTrigger>
           <SelectContent>
             {DIRECTION_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                {t(option.labelKey)}
               </SelectItem>
             ))}
           </SelectContent>

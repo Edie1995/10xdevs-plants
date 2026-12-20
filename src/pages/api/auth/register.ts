@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import type { Json } from "../../../db/database.types.ts";
 import type { ApiResponseDto, UserProfileDto } from "../../../types.ts";
+import { getTranslator, type Translator } from "../../../lib/i18n/index.ts";
+import { createZodErrorMap } from "../../../lib/i18n/zod.ts";
 
 export const prerender = false;
 
@@ -15,7 +17,7 @@ const registerSchema = z
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Hasla musza byc takie same.",
+    params: { messageKey: "auth.passwordsMismatch" },
   });
 
 const jsonResponse = <T>(status: number, payload: ApiResponseDto<T>): Response =>
@@ -37,12 +39,12 @@ const errorResponse = (status: number, code: string, message: string, details?: 
     },
   });
 
-const mapRegisterError = (error: { status?: number; code?: string; message?: string }) => {
+const mapRegisterError = (error: { status?: number; code?: string; message?: string }, t: Translator) => {
   if (error.status === 409) {
     return {
       status: 409,
       code: "email_already_in_use",
-      message: "Konto z tym e-mailem juz istnieje.",
+      message: t("api.emailInUse"),
       details: { db_code: error.code },
     };
   }
@@ -51,7 +53,7 @@ const mapRegisterError = (error: { status?: number; code?: string; message?: str
     return {
       status: 429,
       code: "rate_limited",
-      message: "Zbyt wiele prob. Sprobuj ponownie za chwile.",
+      message: t("api.rateLimited"),
       details: { db_code: error.code },
     };
   }
@@ -60,7 +62,7 @@ const mapRegisterError = (error: { status?: number; code?: string; message?: str
     return {
       status: 400,
       code: "bad_request",
-      message: error.message ?? "Nieprawidlowe dane.",
+      message: t(error.code === "weak_password" ? "api.weakPassword" : "api.invalidData"),
       details: { db_code: error.code },
     };
   }
@@ -68,23 +70,24 @@ const mapRegisterError = (error: { status?: number; code?: string; message?: str
   return {
     status: 500,
     code: "server_error",
-    message: "Cos poszlo nie tak. Sprobuj ponownie.",
+    message: t("common.somethingWrongRetry"),
     details: { db_code: error.code },
   };
 };
 
 export const POST: APIRoute = async ({ request, locals, url }) => {
+  const t = getTranslator(locals.locale);
   let payload: unknown;
 
   try {
     payload = await request.json();
   } catch {
-    return errorResponse(400, "invalid_json", "Invalid JSON payload.");
+    return errorResponse(400, "invalid_json", t("api.invalidJson"));
   }
 
-  const parsed = registerSchema.safeParse(payload);
+  const parsed = registerSchema.safeParse(payload, { errorMap: createZodErrorMap(t) });
   if (!parsed.success) {
-    return errorResponse(400, "validation_error", "Popraw bledy w formularzu.", parsed.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("validation.formErrors"), parsed.error.flatten() as Json);
   }
 
   const { email, password } = parsed.data;
@@ -99,12 +102,12 @@ export const POST: APIRoute = async ({ request, locals, url }) => {
   });
 
   if (error) {
-    const mapped = mapRegisterError(error);
+    const mapped = mapRegisterError(error, t);
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);
   }
 
   if (!data.user) {
-    return errorResponse(500, "server_error", "Cos poszlo nie tak. Sprobuj ponownie.");
+    return errorResponse(500, "server_error", t("common.somethingWrongRetry"));
   }
 
   if (data.session) {

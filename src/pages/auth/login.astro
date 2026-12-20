@@ -1,4 +1,5 @@
 ---
+import { getTranslator } from "@/lib/i18n";
 import AuthLayout from "@/layouts/AuthLayout.astro";
 import LoginForm from "@/components/auth/LoginForm";
 
@@ -26,8 +27,11 @@ if (Astro.locals.user) {
 
 const redirectTo = sanitizeRedirectPath(Astro.url.searchParams.get("redirectTo"));
 const initialEmail = Astro.url.searchParams.get("email") ?? undefined;
+
+const { locale } = Astro.locals;
+const t = getTranslator(locale);
 ---
 
-<AuthLayout title="Zaloguj sie | Greenie">
-  <LoginForm client:load redirectTo={redirectTo} initialEmail={initialEmail} />
+<AuthLayout title={`${t("pageTitle.login")} | Greenie`}>
+  <LoginForm client:load locale={locale} redirectTo={redirectTo} initialEmail={initialEmail} />
 </AuthLayout>

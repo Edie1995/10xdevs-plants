@@ -13,11 +13,11 @@ export default class AuthLoginPage {
   }
 
   get passwordInput() {
-    return this.page.getByLabel("Haslo");
+    return this.page.getByLabel("Hasło");
   }
 
   get submitButton() {
-    return this.page.getByRole("button", { name: "Zaloguj sie" });
+    return this.page.getByRole("button", { name: "Zaloguj się" });
   }
 
   async login(email: string, password: string) {

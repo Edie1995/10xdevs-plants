@@ -138,7 +138,7 @@ describe("PlantView", () => {
 
     render(<PlantView plantId="plant-1" initialUrl="http://localhost/app/plants/plant-1" />);
 
-    expect(screen.getByText("Nie znaleziono rosliny.")).toBeInTheDocument();
+    expect(screen.getByText("Nie znaleziono rośliny.")).toBeInTheDocument();
   });
 
   it("renders a retry state for server errors", () => {
@@ -154,7 +154,7 @@ describe("PlantView", () => {
 
     render(<PlantView plantId="plant-1" initialUrl="http://localhost/app/plants/plant-1" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Sprobuj ponownie" }));
+    fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
     expect(refetch).toHaveBeenCalled();
   });
 
@@ -198,7 +198,7 @@ describe("PlantView", () => {
 
     headerPropsRef.current?.onApiError(error);
 
-    expect(toast.error).toHaveBeenCalledWith("Nie znaleziono rosliny. Odswiezam dane.");
+    expect(toast.error).toHaveBeenCalledWith("Nie znaleziono rośliny. Odświeżam dane.");
     expect(refetch).toHaveBeenCalled();
   });
 

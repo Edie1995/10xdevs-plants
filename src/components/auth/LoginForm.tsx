@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { apiPost } from "../../lib/api/api-client";
 import AuthFormShell from "./AuthFormShell";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 interface LoginFormProps {
   redirectTo?: string;
@@ -34,7 +35,8 @@ const sanitizeRedirectPath = (value?: string) => {
   return value;
 };
 
-export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) {
+function LoginForm({ redirectTo, initialEmail }: LoginFormProps) {
+  const { t } = useTranslation();
   const emailId = useId();
   const passwordId = useId();
   const emailErrorId = useId();
@@ -56,13 +58,13 @@ export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) 
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail) {
-      nextErrors.email = "Podaj adres e-mail.";
+      nextErrors.email = t("auth.emailRequired");
     } else if (!isValidEmail(trimmedEmail)) {
-      nextErrors.email = "Podaj poprawny adres e-mail.";
+      nextErrors.email = t("auth.emailInvalid");
     }
 
     if (!password) {
-      nextErrors.password = "Podaj haslo.";
+      nextErrors.password = t("auth.passwordRequired");
     }
 
     setErrors(nextErrors);
@@ -81,30 +83,30 @@ export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) 
     setIsSubmitting(false);
 
     if (result.error) {
-      setFormError(result.error.message ?? "Nieoczekiwany blad.");
+      setFormError(result.error.message ?? t("common.unexpectedError"));
       return;
     }
 
-    toast.success("Zalogowano. Przekierowujemy...");
+    toast.success(t("auth.login.success"));
     const nextPath = sanitizeRedirectPath(redirectTo) ?? "/app/dashboard";
     window.location.href = nextPath;
   };
 
   return (
     <AuthFormShell
-      title="Zaloguj sie"
-      description="Wpisz dane logowania, aby przejsc do aplikacji."
+      title={t("auth.logIn")}
+      description={t("auth.login.description")}
       footer={
         <>
           <span>
-            Nie masz konta?{" "}
+            {t("auth.login.noAccount")}{" "}
             <a href="/auth/register" className="font-medium text-neutral-900 underline-offset-4 hover:underline">
-              Zaloz konto
+              {t("auth.createAccountLink")}
             </a>
             .
           </span>
           <a href="/auth/forgot-password" className="font-medium text-neutral-900 underline-offset-4 hover:underline">
-            Nie pamietasz hasla?
+            {t("auth.login.forgot")}
           </a>
         </>
       }
@@ -118,7 +120,7 @@ export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) 
         ) : null}
         <div className="space-y-1">
           <label htmlFor={emailId} className="text-sm font-medium text-neutral-800">
-            E-mail
+            {t("auth.email")}
           </label>
           <Input
             id={emailId}
@@ -126,7 +128,7 @@ export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) 
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="np. johndoe@gmail.com"
+            placeholder={t("auth.emailPlaceholder")}
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? emailErrorId : undefined}
@@ -139,7 +141,7 @@ export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) 
         </div>
         <div className="space-y-1">
           <label htmlFor={passwordId} className="text-sm font-medium text-neutral-800">
-            Haslo
+            {t("auth.password")}
           </label>
           <Input
             id={passwordId}
@@ -158,9 +160,11 @@ export default function LoginForm({ redirectTo, initialEmail }: LoginFormProps) 
           ) : null}
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Logowanie..." : "Zaloguj sie"}
+          {isSubmitting ? t("auth.login.submitting") : t("auth.logIn")}
         </Button>
       </form>
     </AuthFormShell>
   );
 }
+
+export default withI18n(LoginForm);

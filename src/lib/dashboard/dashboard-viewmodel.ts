@@ -2,6 +2,7 @@ import type { SeasonalScheduleDto } from "../../types";
 import type { ApiErrorViewModel } from "../api/api-client";
 import { formatDisplayDate } from "../date/format";
 import { computeStatusPriority } from "../services/care-schedule.utils";
+import type { MessageKey } from "@/lib/i18n";
 
 export interface DashboardQueryState {
   page: number;
@@ -38,7 +39,7 @@ export interface PlantCardVM {
   colorHex: string | null;
   difficulty: "easy" | "medium" | "hard" | null;
   statusPriority: 0 | 1 | 2;
-  statusLabel: "Pilne" | "Na dziś" | "OK";
+  statusKey: MessageKey;
   statusTone: "danger" | "warning" | "neutral";
   nextWateringAt?: string | null;
   nextFertilizingAt?: string | null;
@@ -96,16 +97,16 @@ const getDueTone = (value?: string | null) => {
   return "future";
 };
 
-const mapStatus = (priority: number): { label: PlantCardVM["statusLabel"]; tone: PlantCardVM["statusTone"] } => {
+const mapStatus = (priority: number): { key: MessageKey; tone: PlantCardVM["statusTone"] } => {
   if (priority <= 0) {
-    return { label: "Pilne", tone: "danger" };
+    return { key: "status.urgent", tone: "danger" };
   }
 
   if (priority === 1) {
-    return { label: "Na dziś", tone: "warning" };
+    return { key: "status.today", tone: "warning" };
   }
 
-  return { label: "OK", tone: "neutral" };
+  return { key: "status.ok", tone: "neutral" };
 };
 
 export const mapPlantCardDto = (item: {
@@ -127,7 +128,7 @@ export const mapPlantCardDto = (item: {
     colorHex: item.color_hex,
     difficulty: item.difficulty,
     statusPriority: statusPriority as 0 | 1 | 2,
-    statusLabel: status.label,
+    statusKey: status.key,
     statusTone: status.tone,
     nextWateringAt: item.next_watering_at,
     nextFertilizingAt: item.next_fertilizing_at,

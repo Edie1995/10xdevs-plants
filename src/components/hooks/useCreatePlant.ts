@@ -3,6 +3,8 @@ import { useCallback, useState } from "react";
 import { apiPost, type ApiErrorViewModel } from "../../lib/api/api-client";
 import type { DiseaseCommand, PlantCardCreateCommand, PlantCardDetailDto, SeasonalScheduleCommand } from "../../types";
 import type { NewPlantFormErrors, NewPlantFormValues } from "../../lib/plants/new-plant-viewmodel";
+import { useTranslation } from "@/lib/i18n/react";
+import { defaultTranslator, type Translator } from "@/lib/i18n";
 
 const COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
 
@@ -83,20 +85,20 @@ const hasErrors = (errors: NewPlantFormErrors) => {
   return Boolean(errors.form || hasFields || hasSchedules || hasDiseases);
 };
 
-const validateValues = (values: NewPlantFormValues): NewPlantFormErrors | null => {
+const validateValues = (values: NewPlantFormValues, t: Translator = defaultTranslator): NewPlantFormErrors | null => {
   const errors = createEmptyErrors();
 
   const name = values.name.trim();
   if (!name) {
-    ensureFields(errors).name = "Podaj nazwe rosliny.";
+    ensureFields(errors).name = t("validation.plantNameRequired");
   } else if (name.length > 50) {
-    ensureFields(errors).name = "Maksymalnie 50 znakow.";
+    ensureFields(errors).name = t("validation.maxLength", { max: 50 });
   }
 
   const checkMax = (field: keyof NewPlantFormValues, max: number) => {
     const value = values[field];
     if (typeof value === "string" && value.trim().length > max) {
-      ensureFields(errors)[field] = `Maksymalnie ${max} znakow.`;
+      ensureFields(errors)[field] = t("validation.maxLength", { max });
     }
   };
 
@@ -110,7 +112,7 @@ const validateValues = (values: NewPlantFormValues): NewPlantFormErrors | null =
   checkMax("icon_key", 50);
 
   if (values.color_hex && !COLOR_REGEX.test(values.color_hex.trim())) {
-    ensureFields(errors).color_hex = "Niepoprawny format koloru.";
+    ensureFields(errors).color_hex = t("validation.colorFormat");
   }
 
   if (values.schedules) {
@@ -120,11 +122,11 @@ const validateValues = (values: NewPlantFormValues): NewPlantFormErrors | null =
 
       const validateInterval = (value: number, key: "watering_interval" | "fertilizing_interval") => {
         if (!Number.isInteger(value)) {
-          scheduleErrors[key] = "Wpisz liczbe calkowita.";
+          scheduleErrors[key] = t("validation.integer");
           return;
         }
         if (value < 0 || value > 365) {
-          scheduleErrors[key] = "Dozwolony zakres 0-365.";
+          scheduleErrors[key] = t("validation.intervalRange");
         }
       };
 
@@ -143,16 +145,16 @@ const validateValues = (values: NewPlantFormValues): NewPlantFormErrors | null =
       const diseaseName = disease.name?.trim() ?? "";
 
       if (!diseaseName) {
-        diseaseErrors.name = "Podaj nazwe choroby.";
+        diseaseErrors.name = t("validation.diseaseNameRequired");
       } else if (diseaseName.length > 50) {
-        diseaseErrors.name = "Maksymalnie 50 znakow.";
+        diseaseErrors.name = t("validation.maxLength", { max: 50 });
       }
 
       if (disease.symptoms && disease.symptoms.trim().length > 2000) {
-        diseaseErrors.symptoms = "Maksymalnie 2000 znakow.";
+        diseaseErrors.symptoms = t("validation.maxLength", { max: 2000 });
       }
       if (disease.advice && disease.advice.trim().length > 2000) {
-        diseaseErrors.advice = "Maksymalnie 2000 znakow.";
+        diseaseErrors.advice = t("validation.maxLength", { max: 2000 });
       }
 
       if (Object.keys(diseaseErrors).length > 0) {
@@ -221,32 +223,36 @@ interface SubmitResult {
 }
 
 export const useCreatePlant = () => {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
 
-  const submit = useCallback(async (values: NewPlantFormValues): Promise<SubmitResult> => {
-    const validationErrors = validateValues(values);
-    if (validationErrors) {
-      return { result: { data: null, error: null }, errors: validationErrors };
-    }
+  const submit = useCallback(
+    async (values: NewPlantFormValues): Promise<SubmitResult> => {
+      const validationErrors = validateValues(values, t);
+      if (validationErrors) {
+        return { result: { data: null, error: null }, errors: validationErrors };
+      }
 
-    setIsSubmitting(true);
-    setAuthRequired(false);
-    const payload = normalizeValues(values);
-    const response = await apiPost<PlantCardDetailDto>("/api/plants", payload);
-    setIsSubmitting(false);
+      setIsSubmitting(true);
+      setAuthRequired(false);
+      const payload = normalizeValues(values);
+      const response = await apiPost<PlantCardDetailDto>("/api/plants", payload);
+      setIsSubmitting(false);
 
-    if (response.error?.httpStatus === 401) {
-      setAuthRequired(true);
-    }
+      if (response.error?.httpStatus === 401) {
+        setAuthRequired(true);
+      }
 
-    if (response.error?.httpStatus === 400 && response.error.code === "validation_error") {
-      const errors = mapApiValidationErrors(response.error.details, values);
-      return { result: { data: null, error: response.error }, errors: errors ?? null };
-    }
+      if (response.error?.httpStatus === 400 && response.error.code === "validation_error") {
+        const errors = mapApiValidationErrors(response.error.details, values);
+        return { result: { data: null, error: response.error }, errors: errors ?? null };
+      }
 
-    return { result: { data: response.data, error: response.error }, errors: null };
-  }, []);
+      return { result: { data: response.data, error: response.error }, errors: null };
+    },
+    [t]
+  );
 
   return {
     isSubmitting,

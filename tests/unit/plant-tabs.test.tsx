@@ -13,7 +13,7 @@ describe("PlantTabs", () => {
   it("renders tabs and marks active tab", () => {
     render(<PlantTabs activeTab="basic" onTabChange={vi.fn()} tabs={tabs} />);
 
-    expect(screen.getByRole("tablist", { name: "Zakladki szczegolow rosliny" })).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: "Zakładki szczegółów rośliny" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Podstawy" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "Harmonogram" })).toHaveAttribute("aria-selected", "false");
   });

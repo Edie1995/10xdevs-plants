@@ -74,7 +74,7 @@ describe("BackdateCareActionModal", () => {
     const form = screen.getByRole("button", { name: "Zapisz" }).closest("form") as HTMLFormElement;
     fireEvent.submit(form);
 
-    expect(screen.getByText("Podaj poprawna date.")).toBeInTheDocument();
+    expect(screen.getByText("Podaj poprawną datę.")).toBeInTheDocument();
   });
 
   it("blocks future dates", () => {
@@ -92,7 +92,7 @@ describe("BackdateCareActionModal", () => {
     const form = screen.getByRole("button", { name: "Zapisz" }).closest("form") as HTMLFormElement;
     fireEvent.submit(form);
 
-    expect(screen.getByText("Nie mozna wybrac przyszlej daty.")).toBeInTheDocument();
+    expect(screen.getByText("Nie można wybrać przyszłej daty.")).toBeInTheDocument();
   });
 
   it("requires schedule when status is missing", () => {
@@ -106,7 +106,7 @@ describe("BackdateCareActionModal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
 
-    expect(screen.getByText("Ustaw harmonogram, aby korzystac z akcji.")).toBeInTheDocument();
+    expect(screen.getByText("Ustaw harmonogram, aby korzystać z akcji.")).toBeInTheDocument();
   });
 
   it("blocks fertilizing when disabled for selected date", () => {
@@ -121,7 +121,7 @@ describe("BackdateCareActionModal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
 
-    expect(screen.getByText("Nawozenie jest wylaczone w tym sezonie.")).toBeInTheDocument();
+    expect(screen.getByText("Nawożenie jest wyłączone w tym sezonie.")).toBeInTheDocument();
   });
 
   it("maps api errors to inline messages", async () => {
@@ -142,7 +142,7 @@ describe("BackdateCareActionModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     await vi.runAllTimersAsync();
 
-    expect(screen.getByText("Nie mozna wybrac przyszlej daty.")).toBeInTheDocument();
+    expect(screen.getByText("Nie można wybrać przyszłej daty.")).toBeInTheDocument();
   });
 
   it("forwards unknown api errors to onError", async () => {
@@ -193,7 +193,7 @@ describe("BackdateCareActionModal", () => {
       performed_at: "2025-01-01",
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(toast.success).toHaveBeenCalledWith("Akcja zostala zapisana.");
+    expect(toast.success).toHaveBeenCalledWith("Akcja została zapisana.");
     expect(onSubmitted).toHaveBeenCalled();
   });
 

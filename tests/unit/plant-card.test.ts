@@ -11,7 +11,7 @@ describe("PlantCard.getInlineErrorMessage", () => {
       message: "ignored",
     };
 
-    expect(getInlineErrorMessage(error)).toBe("Nawozenie jest wylaczone w tym sezonie.");
+    expect(getInlineErrorMessage(error)).toBe("Nawożenie jest wyłączone w tym sezonie.");
   });
 
   it("maps performed_at_in_future to user friendly message", () => {
@@ -20,7 +20,7 @@ describe("PlantCard.getInlineErrorMessage", () => {
       message: "ignored",
     };
 
-    expect(getInlineErrorMessage(error)).toBe("Nie mozna zapisac akcji z przyszla data.");
+    expect(getInlineErrorMessage(error)).toBe("Nie można zapisać akcji z przyszłą datą.");
   });
 
   it("maps http 400 to generic action error", () => {
@@ -30,7 +30,7 @@ describe("PlantCard.getInlineErrorMessage", () => {
       httpStatus: 400,
     };
 
-    expect(getInlineErrorMessage(error)).toBe("Nie udalo sie zapisac akcji.");
+    expect(getInlineErrorMessage(error)).toBe("Nie udało się zapisać akcji.");
   });
 
   it("falls back to error message when no mapping exists", () => {
@@ -98,11 +98,11 @@ describe("PlantCard.handlePlantCardError", () => {
 
     expect(setActionError).toHaveBeenCalledWith(
       expect.objectContaining({
-        message: "Nie znaleziono rosliny. Odswiezam liste.",
+        message: "Nie znaleziono rośliny. Odświeżam listę.",
       })
     );
     expect(onCareActionCompleted).toHaveBeenCalled();
-    expect(toastError).toHaveBeenCalledWith("Nie znaleziono rosliny. Lista zostanie odswiezona.");
+    expect(toastError).toHaveBeenCalledWith("Nie znaleziono rośliny. Lista zostanie odświeżona.");
   });
 
   it("shows generic toast on 5xx and stores error", () => {
@@ -122,7 +122,7 @@ describe("PlantCard.handlePlantCardError", () => {
       toastError,
     });
 
-    expect(toastError).toHaveBeenCalledWith("Cos poszlo nie tak. Sprobuj ponownie.");
+    expect(toastError).toHaveBeenCalledWith("Coś poszło nie tak. Spróbuj ponownie.");
     expect(setActionError).toHaveBeenCalledWith(error);
   });
 

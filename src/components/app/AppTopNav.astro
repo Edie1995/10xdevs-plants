@@ -1,4 +1,5 @@
 ---
+import { getTranslator } from "@/lib/i18n";
 import type { AppNavItemVM } from "@/lib/navigation/app-nav";
 
 interface Props {
@@ -9,9 +10,12 @@ interface Props {
 const { items, activePathname } = Astro.props;
 
 const isActivePath = (href: string) => activePathname === href || activePathname.startsWith(`${href}/`);
+
+const { locale } = Astro.locals;
+const t = getTranslator(locale);
 ---
 
-<nav aria-label="Nawigacja aplikacji" class="hidden md:flex items-center gap-2">
+<nav aria-label={t("nav.main")} class="hidden md:flex items-center gap-2">
   {
     items.map((item) => {
       const isActive = isActivePath(item.href);
@@ -19,7 +23,7 @@ const isActivePath = (href: string) => activePathname === href || activePathname
         <a
           href={item.href}
           aria-current={isActive ? "page" : undefined}
-          aria-label={item.ariaLabel}
+          aria-label={item.ariaLabelKey ? t(item.ariaLabelKey) : undefined}
           class={[
             "rounded-full border px-4 py-2 text-sm font-medium transition",
             isActive
@@ -27,7 +31,7 @@ const isActivePath = (href: string) => activePathname === href || activePathname
               : "border-transparent text-neutral-600 hover:border-neutral-200 hover:bg-neutral-100 hover:text-neutral-900",
           ].join(" ")}
         >
-          <span class="block">{item.label}</span>
+          <span class="block">{t(item.labelKey)}</span>
           <span
             class={["mt-1 block h-1 w-5 rounded-full", isActive ? "bg-white" : "bg-transparent"].join(" ")}
             aria-hidden="true"

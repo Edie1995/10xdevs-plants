@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { apiPost } from "../../lib/api/api-client";
 import AuthFormShell from "./AuthFormShell";
+import { useTranslation, withI18n } from "@/lib/i18n/react";
 
 interface ForgotPasswordErrors {
   email?: string;
@@ -13,7 +14,8 @@ interface ForgotPasswordErrors {
 
 const isValidEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value);
 
-export default function ForgotPasswordForm() {
+function ForgotPasswordForm() {
+  const { t } = useTranslation();
   const emailId = useId();
   const emailErrorId = useId();
 
@@ -33,9 +35,9 @@ export default function ForgotPasswordForm() {
     const trimmedEmail = email.trim();
 
     if (!trimmedEmail) {
-      nextErrors.email = "Podaj adres e-mail.";
+      nextErrors.email = t("auth.emailRequired");
     } else if (!isValidEmail(trimmedEmail)) {
-      nextErrors.email = "Podaj poprawny adres e-mail.";
+      nextErrors.email = t("auth.emailInvalid");
     }
 
     setErrors(nextErrors);
@@ -50,23 +52,23 @@ export default function ForgotPasswordForm() {
     setIsSubmitting(false);
 
     if (result.error) {
-      setFormError(result.error.message ?? "Nieoczekiwany blad.");
+      setFormError(result.error.message ?? t("common.unexpectedError"));
       return;
     }
 
-    toast.success("Jesli konto istnieje, wyslalismy instrukcje resetu hasla.");
+    toast.success(t("auth.forgot.sent"));
     setSent(true);
   };
 
   return (
     <AuthFormShell
-      title="Odzyskaj haslo"
-      description="Podaj adres e-mail, a wyslemy instrukcje odzyskania konta."
+      title={t("auth.forgot.title")}
+      description={t("auth.forgot.description")}
       footer={
         <span>
-          Pamietasz haslo?{" "}
+          {t("auth.forgot.remember")}{" "}
           <a href="/auth/login" className="font-medium text-neutral-900 underline-offset-4 hover:underline">
-            Wroc do logowania
+            {t("auth.forgot.back")}
           </a>
           .
         </span>
@@ -80,7 +82,7 @@ export default function ForgotPasswordForm() {
         ) : null}
         <div className="space-y-1">
           <label htmlFor={emailId} className="text-sm font-medium text-neutral-800">
-            E-mail
+            {t("auth.email")}
           </label>
           <Input
             id={emailId}
@@ -88,7 +90,7 @@ export default function ForgotPasswordForm() {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="np. johndoe@gmail.com"
+            placeholder={t("auth.emailPlaceholder")}
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? emailErrorId : undefined}
@@ -101,13 +103,15 @@ export default function ForgotPasswordForm() {
         </div>
         {sent ? (
           <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-            Jesli konto istnieje, wyslalismy instrukcje resetu hasla.
+            {t("auth.forgot.sent")}
           </div>
         ) : null}
         <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? "Wysylanie..." : "Wyslij link resetu"}
+          {isSubmitting ? t("auth.forgot.submitting") : t("auth.forgot.submit")}
         </Button>
       </form>
     </AuthFormShell>
   );
 }
+
+export default withI18n(ForgotPasswordForm);

@@ -9,6 +9,7 @@ import type { CareActionCreateCommand } from "../../types";
 import { isFertilizingDisabledForDate } from "../../lib/dashboard/schedule.utils";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { useTranslation } from "@/lib/i18n/react";
 
 type CareActionType = "watering" | "fertilizing";
 
@@ -32,6 +33,7 @@ export default function QuickActions({
   onSuccess,
   onError,
 }: QuickActionsProps) {
+  const { t } = useTranslation();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalAction, setModalAction] = useState<CareActionType>("watering");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,14 +66,14 @@ export default function QuickActions({
     const state = await ensureScheduleReady();
 
     if (isScheduleBlocking(state)) {
-      onError(buildError("schedule_missing", "Ustaw harmonogram, aby korzystac z akcji."));
+      onError(buildError("schedule_missing", t("care.scheduleRequired")));
       return;
     }
 
     if (actionType === "fertilizing" && state.status === "ready") {
       const disabled = isFertilizingDisabledForDate(state.schedules, new Date());
       if (disabled) {
-        onError(buildError("fertilizing_disabled", "Nawozenie jest wylaczone w tym sezonie."));
+        onError(buildError("fertilizing_disabled", t("care.fertilizingDisabled")));
         return;
       }
     }
@@ -88,7 +90,7 @@ export default function QuickActions({
       return;
     }
 
-    toast.success("Akcja zostala zapisana.");
+    toast.success(t("care.actionSaved"));
     onSuccess();
   };
 
@@ -150,10 +152,10 @@ export default function QuickActions({
               onPointerCancel={() => cancelHold("watering")}
               data-test-id={`plant-action-water-${plantId}`}
             >
-              Podlano dzis
+              {t("care.watered")}
             </Button>
           </TooltipTrigger>
-          <TooltipContent sideOffset={8}>Kliknij, aby zapisac dzis. Przytrzymaj, aby wybrac date.</TooltipContent>
+          <TooltipContent sideOffset={8}>{t("care.holdHint")}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -175,14 +177,12 @@ export default function QuickActions({
                 className={fertilizingDisabled ? "pointer-events-none" : undefined}
                 data-test-id={`plant-action-fertilize-${plantId}`}
               >
-                Nawozono dzis
+                {t("care.fertilized")}
               </Button>
             </span>
           </TooltipTrigger>
           <TooltipContent sideOffset={8}>
-            {fertilizingDisabled
-              ? "Nawozenie jest wylaczone w tym sezonie."
-              : "Kliknij, aby zapisac dzis. Przytrzymaj, aby wybrac date."}
+            {fertilizingDisabled ? t("care.fertilizingDisabled") : t("care.holdHint")}
           </TooltipContent>
         </Tooltip>
       </div>

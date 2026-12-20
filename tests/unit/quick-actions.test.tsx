@@ -60,8 +60,8 @@ describe("QuickActions", () => {
     const onError = vi.fn();
     renderActions({ status: "missing" }, onError);
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Podlano dzis" }));
-    fireEvent.pointerUp(screen.getByRole("button", { name: "Podlano dzis" }));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Podlano dziś" }));
+    fireEvent.pointerUp(screen.getByRole("button", { name: "Podlano dziś" }));
 
     await waitFor(() => {
       expect(onError).toHaveBeenCalledWith(
@@ -76,7 +76,7 @@ describe("QuickActions", () => {
     isFertilizingDisabledForDateMock.mockReturnValue(true);
     renderActions();
 
-    expect(screen.getByRole("button", { name: "Nawozono dzis" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Nawożono dziś" })).toBeDisabled();
   });
 
   it("submits watering action successfully", async () => {
@@ -90,14 +90,14 @@ describe("QuickActions", () => {
 
     renderActions({}, vi.fn(), onSuccess);
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Podlano dzis" }));
-    fireEvent.pointerUp(screen.getByRole("button", { name: "Podlano dzis" }));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Podlano dziś" }));
+    fireEvent.pointerUp(screen.getByRole("button", { name: "Podlano dziś" }));
 
     await waitFor(() => {
       expect(apiPostMock).toHaveBeenCalledWith("/api/plants/plant-1/care-actions", {
         action_type: "watering",
       });
-      expect(toast.success).toHaveBeenCalledWith("Akcja zostala zapisana.");
+      expect(toast.success).toHaveBeenCalledWith("Akcja została zapisana.");
       expect(onSuccess).toHaveBeenCalled();
     });
   });
@@ -106,7 +106,7 @@ describe("QuickActions", () => {
     vi.useFakeTimers();
     renderActions();
 
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Podlano dzis" }));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Podlano dziś" }));
     act(() => {
       vi.advanceTimersByTime(500);
     });

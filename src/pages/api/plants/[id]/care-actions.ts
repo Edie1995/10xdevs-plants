@@ -10,6 +10,9 @@ import {
 } from "../../../../lib/services/care-actions.service.ts";
 import type { ApiResponseDto } from "../../../../types.ts";
 import { parseDateOnlyToUtc, toUtcDateOnly } from "../../../../lib/services/care-schedule.utils.ts";
+import { getTranslator, type Translator } from "../../../../lib/i18n/index.ts";
+import { translateServiceError } from "../../../../lib/i18n/service-errors.ts";
+import { createZodErrorMap } from "../../../../lib/i18n/zod.ts";
 
 export const prerender = false;
 
@@ -59,7 +62,7 @@ interface SupabaseErrorMapping {
   details?: Json;
 }
 
-const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
+const mapSupabaseError = (error: unknown, t: Translator): SupabaseErrorMapping => {
   const supabaseError = error as {
     code?: string;
     message?: string;
@@ -71,7 +74,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 401,
       code: "unauthorized",
-      message: "Authentication required.",
+      message: t("api.authRequired"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -80,7 +83,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 403,
       code: "forbidden",
-      message: "You do not have access to this resource.",
+      message: t("api.forbidden"),
       details: { db_code: supabaseError?.code },
     };
   }
@@ -89,7 +92,7 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
     return {
       status: 400,
       code: "bad_request",
-      message: supabaseError?.message ?? "Invalid request.",
+      message: t("api.invalidRequest"),
       details: { db_code: supabaseError?.code, hint: supabaseError?.hint },
     };
   }
@@ -97,28 +100,29 @@ const mapSupabaseError = (error: unknown): SupabaseErrorMapping => {
   return {
     status: 500,
     code: "server_error",
-    message: "Unexpected server error.",
+    message: t("api.serverError"),
     details: { db_code: supabaseError?.code },
   };
 };
 
 export const GET: APIRoute = async ({ params, url, locals }) => {
-  const parsedParams = paramsSchema.safeParse(params);
+  const t = getTranslator(locals.locale);
+  const parsedParams = paramsSchema.safeParse(params, { errorMap: createZodErrorMap(t) });
 
   if (!parsedParams.success) {
-    return errorResponse(400, "validation_error", "Invalid path parameters.", parsedParams.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidPathParams"), parsedParams.error.flatten() as Json);
   }
 
   const queryParams = Object.fromEntries(url.searchParams.entries());
-  const parsedQuery = querySchema.safeParse(queryParams);
+  const parsedQuery = querySchema.safeParse(queryParams, { errorMap: createZodErrorMap(t) });
 
   if (!parsedQuery.success) {
-    return errorResponse(400, "validation_error", "Invalid query parameters.", parsedQuery.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidQueryParams"), parsedQuery.error.flatten() as Json);
   }
 
   const userId = locals.user?.id;
   if (!userId) {
-    return errorResponse(401, "unauthorized", "Authentication required.");
+    return errorResponse(401, "unauthorized", t("api.authRequired"));
   }
 
   try {
@@ -130,21 +134,22 @@ export const GET: APIRoute = async ({ params, url, locals }) => {
     });
   } catch (error) {
     if (error instanceof ResourceNotFoundError) {
-      return errorResponse(404, error.code, error.message);
+      return errorResponse(404, error.code, translateServiceError(t, error));
     }
 
     // eslint-disable-next-line no-console
     console.error("Failed to list care actions.", error);
-    const mapped = mapSupabaseError(error);
+    const mapped = mapSupabaseError(error, t);
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);
   }
 };
 
 export const POST: APIRoute = async ({ params, locals, request }) => {
-  const parsedParams = paramsSchema.safeParse(params);
+  const t = getTranslator(locals.locale);
+  const parsedParams = paramsSchema.safeParse(params, { errorMap: createZodErrorMap(t) });
 
   if (!parsedParams.success) {
-    return errorResponse(400, "validation_error", "Invalid path parameters.", parsedParams.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidPathParams"), parsedParams.error.flatten() as Json);
   }
 
   const requestId = request.headers.get("x-request-id") ?? undefined;
@@ -153,22 +158,22 @@ export const POST: APIRoute = async ({ params, locals, request }) => {
   try {
     rawBody = await request.json();
   } catch (error) {
-    return errorResponse(400, "invalid_body", "Invalid request body.", {
+    return errorResponse(400, "invalid_body", t("api.invalidBody"), {
       message: error instanceof Error ? error.message : "Failed to parse JSON body.",
     });
   }
 
-  const parsedBody = bodySchema.safeParse(rawBody);
+  const parsedBody = bodySchema.safeParse(rawBody, { errorMap: createZodErrorMap(t) });
 
   if (!parsedBody.success) {
-    return errorResponse(400, "validation_error", "Invalid request body.", parsedBody.error.flatten() as Json);
+    return errorResponse(400, "validation_error", t("api.invalidBody"), parsedBody.error.flatten() as Json);
   }
 
   if (parsedBody.data.performed_at) {
     const performedAtDate = parseDateOnlyToUtc(parsedBody.data.performed_at);
 
     if (!performedAtDate) {
-      return errorResponse(400, "validation_error", "Invalid performed_at date.", {
+      return errorResponse(400, "validation_error", t("api.invalidPerformedAt"), {
         performed_at: parsedBody.data.performed_at,
       });
     }
@@ -177,7 +182,7 @@ export const POST: APIRoute = async ({ params, locals, request }) => {
     const performedAtUtc = toUtcDateOnly(performedAtDate);
 
     if (performedAtUtc.getTime() > today.getTime()) {
-      return errorResponse(400, "performed_at_in_future", "performed_at cannot be in the future.", {
+      return errorResponse(400, "performed_at_in_future", t("api.performedAtInFuture"), {
         performed_at: parsedBody.data.performed_at,
         today: today.toISOString().slice(0, 10),
       });
@@ -186,7 +191,7 @@ export const POST: APIRoute = async ({ params, locals, request }) => {
 
   const userId = locals.user?.id;
   if (!userId) {
-    return errorResponse(401, "unauthorized", "Authentication required.");
+    return errorResponse(401, "unauthorized", t("api.authRequired"));
   }
 
   try {
@@ -198,11 +203,11 @@ export const POST: APIRoute = async ({ params, locals, request }) => {
     });
   } catch (error) {
     if (error instanceof ResourceNotFoundError) {
-      return errorResponse(404, error.code, error.message);
+      return errorResponse(404, error.code, translateServiceError(t, error));
     }
 
     if (error instanceof DomainValidationError) {
-      return errorResponse(400, error.code, error.message, error.details);
+      return errorResponse(400, error.code, translateServiceError(t, error), error.details);
     }
 
     // eslint-disable-next-line no-console
@@ -212,14 +217,14 @@ export const POST: APIRoute = async ({ params, locals, request }) => {
       request_id: requestId,
       error,
     });
-    const mapped = mapSupabaseError(error);
+    const mapped = mapSupabaseError(error, t);
 
     if (mapped.status === 403) {
-      return errorResponse(404, "not_found", "Plant not found.");
+      return errorResponse(404, "not_found", t("api.plantNotFound"));
     }
 
     if (mapped.status === 401) {
-      return errorResponse(401, "unauthorized", "Authentication required.");
+      return errorResponse(401, "unauthorized", t("api.authRequired"));
     }
 
     return errorResponse(mapped.status, mapped.code, mapped.message, mapped.details);

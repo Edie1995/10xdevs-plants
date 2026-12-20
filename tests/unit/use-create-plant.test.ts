@@ -32,7 +32,7 @@ describe("useCreatePlant", () => {
       {
         "diseases": [],
         "fields": {
-          "name": "Podaj nazwe rosliny.",
+          "name": "Podaj nazwę rośliny.",
         },
         "schedules": {},
       }
@@ -66,7 +66,7 @@ describe("useCreatePlant", () => {
         "schedules": {
           "spring": {
             "fertilizing_interval": "Dozwolony zakres 0-365.",
-            "watering_interval": "Wpisz liczbe calkowita.",
+            "watering_interval": "Wpisz liczbę całkowitą.",
           },
         },
       }
@@ -92,10 +92,10 @@ describe("useCreatePlant", () => {
       {
         "diseases": [
           {
-            "name": "Podaj nazwe choroby.",
+            "name": "Podaj nazwę choroby.",
           },
           {
-            "name": "Maksymalnie 50 znakow.",
+            "name": "Maksymalnie 50 znaków.",
           },
         ],
         "fields": {},
@@ -113,9 +113,9 @@ describe("useCreatePlant", () => {
         httpStatus: 400,
         details: {
           fieldErrors: {
-            name: ["Maksymalnie 50 znakow."],
+            name: ["Maksymalnie 50 znaków."],
             "schedules.1.watering_interval": ["Dozwolony zakres 0-365."],
-            "diseases.0.name": ["Podaj nazwe choroby."],
+            "diseases.0.name": ["Podaj nazwę choroby."],
           },
           formErrors: ["Niepoprawne dane."],
         },
@@ -139,11 +139,11 @@ describe("useCreatePlant", () => {
       {
         "diseases": [
           {
-            "name": "Podaj nazwe choroby.",
+            "name": "Podaj nazwę choroby.",
           },
         ],
         "fields": {
-          "name": "Maksymalnie 50 znakow.",
+          "name": "Maksymalnie 50 znaków.",
         },
         "form": "Niepoprawne dane.",
         "schedules": {

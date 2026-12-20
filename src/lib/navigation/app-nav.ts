@@ -1,26 +1,28 @@
+import type { MessageKey } from "@/lib/i18n";
+
 export type AppRouteKey = "dashboard" | "plants";
 
 export interface AppNavItemVM {
   key: AppRouteKey;
-  label: string;
+  labelKey: MessageKey;
   href: string;
-  ariaLabel?: string;
+  ariaLabelKey?: MessageKey;
   icon?: "home" | "leaf";
 }
 
 export const appNavItems: AppNavItemVM[] = [
   {
     key: "dashboard",
-    label: "Dashboard",
+    labelKey: "nav.dashboard",
     href: "/app/dashboard",
-    ariaLabel: "Przejdz do dashboardu",
+    ariaLabelKey: "nav.dashboardAria",
     icon: "home",
   },
   {
     key: "plants",
-    label: "Rosliny",
+    labelKey: "nav.plants",
     href: "/app/plants",
-    ariaLabel: "Przejdz do listy roslin",
+    ariaLabelKey: "nav.plantsAria",
     icon: "leaf",
   },
 ];

@@ -1,11 +1,15 @@
 ---
+import { getTranslator } from "@/lib/i18n";
 import logo from "../../Gemini_Generated_Image_g1dd6g1dd6g1dd6g.png";
+
+const { locale } = Astro.locals;
+const t = getTranslator(locale);
 ---
 
 <section class="flex min-h-[calc(100vh-80px)] items-center justify-center bg-neutral-50 px-6 py-16">
   <div class="flex max-w-2xl flex-col items-center gap-6 text-center">
-    <img src={logo.src} alt="Greenie logo" class="h-48 w-48 rounded-full shadow-sm" loading="lazy" />
-    <h1 class="text-4xl font-semibold text-neutral-900 sm:text-5xl">Witaj w Greenie</h1>
-    <p class="text-base text-neutral-600 sm:text-lg">Zaloguj sie lub zarejestruj, zeby kontynuowac.</p>
+    <img src={logo.src} alt={t("common.logoAlt")} class="h-48 w-48 rounded-full shadow-sm" loading="lazy" />
+    <h1 class="text-4xl font-semibold text-neutral-900 sm:text-5xl">{t("home.title")}</h1>
+    <p class="text-base text-neutral-600 sm:text-lg">{t("home.subtitle")}</p>
   </div>
 </section>
